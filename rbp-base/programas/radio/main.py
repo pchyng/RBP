@@ -111,7 +111,8 @@ def main():
     anterior = None
     try:
         pantalla = Pantalla(ranura=cfg.get("pantalla", "ranura"),
-                            rotacion=cfg.getint("pantalla", "rotacion"))
+                            rotacion=cfg.getint("pantalla", "rotacion"),
+                            brillo=cfg.getfloat("pantalla", "brillo", fallback=1.0))
         logging.info("Radio en marcha: %s", emisora)
         nivel, motivos, proxima = salud.OK, [], 0
         while True:

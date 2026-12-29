@@ -16,7 +16,8 @@ RANURAS = {"delante": (1, 19), "detras": (0, 18)}
 
 
 class Pantalla:
-    def __init__(self, ranura="delante", rotacion=90):
+    def __init__(self, ranura="delante", rotacion=90, brillo=1.0):
+        self.brillo = brillo
         cs, luz = RANURAS[ranura]
         self.lcd = st7789.ST7789(port=0, cs=cs, dc=9, backlight=luz,
                                  width=240, height=240, rotation=rotacion,
@@ -34,7 +35,7 @@ class Pantalla:
         def centrado(y, texto, fuente, color):
             d.text((120, y), texto, font=fuente, fill=color, anchor="mm")
 
-        centrado(34, DIAS[ahora.weekday()], self.media, (150, 150, 150))
+        centrado(34, DIAS[ahora.weekday()], self.media, (255, 255, 255))
         centrado(98, ahora.strftime("%H:%M"), self.grande, (255, 255, 255))
         centrado(148, ahora.strftime("%S"), self.media, (0, 180, 255))
         fecha = f"{ahora.day} {MESES[ahora.month - 1]} {ahora.year}"
@@ -43,7 +44,8 @@ class Pantalla:
         if nivel == OK and titulo:
             estado = titulo
         centrado(218, motivos[0] if motivos else estado, self.chica, color)
-        self.lcd.display(img)
+        # Atenúa toda la imagen por igual
+        self.lcd.display(img.point(lambda v: int(v * self.brillo)))
 
     def apagar(self):
         self.lcd.display(Image.new("RGB", (240, 240)))

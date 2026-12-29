@@ -93,5 +93,7 @@ Operación e instalación: ver `../README.md`.
 
 - Matriz desactivada en el reloj (`activa = no`), a petición del usuario.
 
+- Brillo de la pantalla reducido a 0.6 (`[pantalla] brillo`).
+
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).

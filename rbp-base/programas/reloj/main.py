@@ -49,7 +49,8 @@ def main():
     anterior = None
     try:
         pantalla = Pantalla(ranura=cfg.get("pantalla", "ranura"),
-                            rotacion=cfg.getint("pantalla", "rotacion"))
+                            rotacion=cfg.getint("pantalla", "rotacion"),
+                            brillo=cfg.getfloat("pantalla", "brillo", fallback=1.0))
         logging.info("Reloj en marcha")
         nivel, motivos, proxima = salud.OK, [], 0
         while True:
