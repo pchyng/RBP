@@ -7,7 +7,7 @@ Quitar cada punto cuando se complete y anotarlo en el historial de `documentacio
 - [ ] Añadir emisoras a `programas/radio/emisoras.ini` según se pidan.
 
 ## Pruebas pendientes
-- [ ] Copiar a la Pi los cambios de `programas/radio` (incluido `config.local.ini`) y la documentación, y probar la radio.
+- [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
 - [ ] Radio: apagar y encender el altavoz, y comprobar que reconecta sola.

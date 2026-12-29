@@ -3,6 +3,9 @@
 Reloj digital en la pantalla LCD 1.3" y semáforo de estado en la matriz 5x5.
 
 ## Matriz
+Con `activa = no` en config.ini (estado actual) los LEDs quedan apagados,
+también el semáforo; el estado se sigue viendo en la pantalla.
+
 `modo` en config.ini elige qué muestran las columnas 1-4:
 - `segundero` (activo): usa las 3 filas de arriba (15 LEDs), sincronizado con la
   pantalla; el semáforo es la fila de abajo. Se llena en 15 s y se vacía en otros 15 s: dos ciclos por minuto.

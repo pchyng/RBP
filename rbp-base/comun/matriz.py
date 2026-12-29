@@ -75,7 +75,7 @@ class Semaforo(threading.Thread):
     llamar a latir() durante `margen` segundos, el semáforo se pone en rojo."""
 
     def __init__(self, brillo=0.4, periodo=2.5, margen=10, apagar_ok_tras=0,
-                 brillo_reloj=0.5, giro=0, modo="segundero"):
+                 brillo_reloj=0.5, giro=0, modo="segundero", activa=True):
         super().__init__(daemon=True)
         self.matriz = RGBMatrix5x5()
         self.matriz.set_clear_on_exit(False)
@@ -84,6 +84,7 @@ class Semaforo(threading.Thread):
         self.giro = giro
         # "segundero" o "binario" (reloj H H M M)
         self.modo = modo
+        self.activa = activa
         self.periodo = periodo
         self.margen = margen
         self.nivel = OK
@@ -105,6 +106,13 @@ class Semaforo(threading.Thread):
         self.matriz.show()
 
     def run(self):
+        if not self.activa:
+            # Deja los LEDs apagados y no vuelve a escribir
+            try:
+                self._pintar({(x, y): NEGRO for x in range(5) for y in range(5)})
+            except OSError:
+                logging.exception("Fallo al apagar la matriz")
+            return
         while not self._parar.is_set():
             ahora = time.monotonic()
             nivel = ERROR if ahora - self._ultimo > self.margen else self.nivel

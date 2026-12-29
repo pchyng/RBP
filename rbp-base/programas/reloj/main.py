@@ -42,6 +42,7 @@ def main():
                       brillo_reloj=cfg.getfloat("matriz", "brillo_reloj"),
                       giro=cfg.getint("matriz", "giro"),
                       modo=cfg.get("matriz", "modo"),
+                      activa=cfg.getboolean("matriz", "activa", fallback=True),
                       apagar_ok_tras=0 if demo else cfg.getfloat("matriz", "apagar_ok_tras"))
     matriz.start()
     pantalla = None

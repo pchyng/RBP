@@ -91,5 +91,7 @@ Operación e instalación: ver `../README.md`.
 
 - Licencia PolyForm Noncommercial 1.0.0 (`LICENSE.md`) en el repositorio.
 
+- Matriz desactivada en el reloj (`activa = no`), a petición del usuario.
+
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).
