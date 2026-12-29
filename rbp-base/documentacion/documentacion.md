@@ -87,5 +87,7 @@ Operación e instalación: ver `../README.md`.
 
 - Proyecto versionado en GitHub (`pchyng/RBP`, público). Quedan fuera `CLAUDE.md` y los `*.local.ini`.
 
+- Añadido el README principal del repositorio.
+
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).
