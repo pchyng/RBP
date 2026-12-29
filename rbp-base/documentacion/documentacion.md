@@ -89,5 +89,7 @@ Operación e instalación: ver `../README.md`.
 
 - Añadido el README principal del repositorio.
 
+- Licencia PolyForm Noncommercial 1.0.0 (`LICENSE.md`) en el repositorio.
+
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).

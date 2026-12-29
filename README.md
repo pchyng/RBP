@@ -55,3 +55,9 @@ altavoz = AA:BB:CC:DD:EE:FF
 - [Guía de uso y estructura](rbp-base/README.md)
 - [Documentación del proyecto](rbp-base/documentacion/documentacion.md)
 - [Pendientes e ideas](rbp-base/documentacion/pendientes.md)
+
+## Licencia
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Puedes ver, usar, modificar y compartir el
+código con fines **no comerciales**, citando la autoría: conserva el texto de la
+licencia y su línea `Required Notice`. El uso comercial no está permitido.
