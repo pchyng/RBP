@@ -1,0 +1,9 @@
+# datos locales de la red y del equipo
+CLAUDE.md
+*.local.ini
+
+# generados
+logs/
+.venv/
+__pycache__/
+*.pyc
