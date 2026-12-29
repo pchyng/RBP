@@ -20,3 +20,4 @@ Quitar cada punto cuando se complete y anotarlo en el historial de `documentacio
 - Cambiar de emisora y volumen con el teclado K380.
 - Cambiar entre reloj y radio sin usar la terminal.
 - Reservar la IP de la Pi en el router.
+- Barra de progreso de las actualizaciones en el reloj, en el sitio de "TODO OK" (viable: `apt` informa del porcentaje con `APT::Status-Fd`; se lanzaría la actualización con un script que escriba el avance en un fichero y el reloj lo lea).

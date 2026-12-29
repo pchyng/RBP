@@ -23,7 +23,7 @@ reproduce audio; ver [su README](rbp-base/programas/media/README.md).
 
 ## Hardware
 
-- Raspberry Pi 3 Model B (Raspberry Pi OS / Debian 12, 64 bits)
+- Raspberry Pi 3 Model B (Raspberry Pi OS / Debian 12.15, 64 bits; kernel 6.12, Python 3.11.2)
 - Pimoroni Breakout Garden SPI
 - LCD 1.3" 240x240 (ST7789)
 - Matriz Pimoroni 5x5 RGB (I2C)

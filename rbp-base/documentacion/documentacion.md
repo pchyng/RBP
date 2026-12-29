@@ -7,7 +7,7 @@ Base común para los programas de la Raspberry Pi, con un arranque genérico.
 Primer programa: reloj digital con semáforo de estado.
 
 ## Equipo
-- Raspberry Pi 3 Model B Rev 1.2, Debian 12 (bookworm) 64 bits, Python 3.11.2
+- Raspberry Pi 3 Model B Rev 1.2, Debian 12.15 (bookworm) 64 bits, kernel 6.12.119, Python 3.11.2 (a 2026-12-29)
 
 ## Módulos conectados actualmente
 | Módulo | Conexión | Detalle | Usado por |
@@ -100,6 +100,14 @@ Operación e instalación: ver `../README.md`.
 
 - Media probado en la Pi con ficheros temporales: imagen, GIF, audio, uso desde otro programa y errores;
   vídeo de prueba de 8 s con 157 de 160 cuadros dibujados (20 fps).
+
+### 2026-12-29
+- Sistema actualizado con `apt full-upgrade`: Debian 12.15, kernel 6.12.119, 0 paquetes pendientes.
+- Desactivados por no usarse: Raspberry Pi Connect (enmascarado), VNC, CUPS (impresión), ModemManager y
+  NetworkManager-wait-online. No se desinstalan: se recuperan con `systemctl enable --now <servicio>`
+  (Connect, con `systemctl --user unmask`).
+- Antes y después: arranque 35 s → 16 s; RAM disponible 563 → 545 MiB; disco usado 6,6 → 7,0 GB.
+- Comprobado: `rbp-base` activo y sin reinicios, SPI, I2C y audio en marcha, sin servicios fallidos.
 
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).
