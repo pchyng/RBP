@@ -95,5 +95,11 @@ Operación e instalación: ver `../README.md`.
 
 - Brillo de la pantalla reducido a 0.6 (`[pantalla] brillo`).
 
+- Módulo `media`: funciones `mostrar` y `reproducir` (`comun/media.py`), programa
+  `programas/media` y carpetas `media/`. El vídeo va sin sonido.
+
+- Media probado en la Pi con ficheros temporales: imagen, GIF, audio, uso desde otro programa y errores;
+  vídeo de prueba de 8 s con 157 de 160 cuadros dibujados (20 fps).
+
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).

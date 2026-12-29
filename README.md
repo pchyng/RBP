@@ -11,6 +11,9 @@ Un programa de arranque lanza el que esté configurado al encender la Pi.
 | `reloj` (arranque por defecto) | Reloj digital en la pantalla y segundero en la matriz |
 | `radio` | Radio por internet en un altavoz Bluetooth, con reloj en pantalla |
 
+Además, `media` muestra imágenes, GIF y vídeos (sin sonido) en la pantalla y
+reproduce audio; ver [su README](rbp-base/programas/media/README.md).
+
 ## Matriz de LEDs
 
 - **Segundero:** 3 filas de 5 LEDs que se llenan en 15 segundos y se vacían en

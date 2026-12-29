@@ -7,3 +7,7 @@ logs/
 .venv/
 __pycache__/
 *.pyc
+
+# ficheros de media: se ignoran, pero se conservan las carpetas
+rbp-base/media/*/*
+!rbp-base/media/*/.gitkeep

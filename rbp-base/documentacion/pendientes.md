@@ -3,10 +3,12 @@
 Quitar cada punto cuando se complete y anotarlo en el historial de `documentacion.md`.
 
 ## Desarrollos pendientes
+- [ ] Media: vídeo con sonido sincronizado (aplazado; el Bluetooth añade retraso).
 - [ ] Cambiar entre las emisoras guardadas (por decidir cómo).
 - [ ] Añadir emisoras a `programas/radio/emisoras.ini` según se pidan.
 
 ## Pruebas pendientes
+- [ ] Media: probar con ficheros propios (imagen, GIF, vídeo y audio).
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.

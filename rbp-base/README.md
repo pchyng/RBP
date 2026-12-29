@@ -12,6 +12,8 @@ Base de los programas de la Raspberry Pi (Pimoroni Breakout Garden SPI).
     programas/         cada programa en su carpeta, con main.py y README.md
         reloj/
         radio/
+        media/
+    media/             audio, imagenes, videos y gifs (no se suben a git)
 
 ## Operación
     sudo systemctl status rbp-base     # estado

@@ -44,7 +44,10 @@ class Pantalla:
         if nivel == OK and titulo:
             estado = titulo
         centrado(218, motivos[0] if motivos else estado, self.chica, color)
-        # Atenúa toda la imagen por igual
+        self.imagen(img)
+
+    def imagen(self, img):
+        """Dibuja una imagen RGB de 240x240, atenuada según el brillo."""
         self.lcd.display(img.point(lambda v: int(v * self.brillo)))
 
     def apagar(self):
