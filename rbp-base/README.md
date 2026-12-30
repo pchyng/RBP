@@ -2,6 +2,9 @@
 
 Base de los programas de la Raspberry Pi (Pimoroni Breakout Garden SPI).
 
+## Versión
+En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambios, en `documentacion/bitacora.md`.
+
 ## Estructura
     arranque.py        lanza el programa configurado
     config.ini         qué programa arranca al encender y en qué idioma

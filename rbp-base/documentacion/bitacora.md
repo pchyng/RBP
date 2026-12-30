@@ -1,8 +1,9 @@
 # Bitácora del proyecto rbp-base
 
-Historial de desarrollos y cambios, por fecha. La descripción del proyecto está en `documentacion.md`.
+Historial de desarrollos y cambios, por fecha. La descripción del proyecto está en `documentacion.md`. Cada bloque indica su versión (`v-a.b.c`); hasta la v-0.5.0 se asignó a posteriori.
 
 ## 2026-12-28
+### v-0.1.0 · Reloj base
 - Acceso SSH con clave desde el PC; SPI e I2C activados en la Pi.
 - Primera versión del reloj con semáforo y comprobaciones de salud.
 - Demo de pantalla y matriz validada visualmente por el usuario.
@@ -10,6 +11,7 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 - Matriz apagada tras 30 s en verde (`apagar_ok_tras`).
 - Reorganizado de `reloj-rbp` a `rbp-base`, con `arranque.py` y servicio systemd.
 
+### v-0.2.0 · Radio
 - Nuevo programa `radio`: Radio Marca Barcelona
   (`http://radioweb.radiomarcabarcelona.com:9000/stream`, según el directorio
   Radio Browser) por el altavoz VAPPEBY, con `ffplay`. Reloj en pantalla y la
@@ -55,6 +57,7 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 - Brillo de la pantalla reducido a 0.6 (`[pantalla] brillo`).
 
+### v-0.3.0 · Media
 - Módulo `media`: funciones `mostrar` y `reproducir` (`comun/media.py`), programa
   `programas/media` y carpetas `media/`. El vídeo va sin sonido.
 
@@ -62,6 +65,7 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
   vídeo de prueba de 8 s con 157 de 160 cuadros dibujados (20 fps).
 
 ## 2026-12-29
+### v-0.3.0 · Media (continuación)
 - Sistema actualizado con `apt full-upgrade`: Debian 12.15, kernel 6.12.119, 0 paquetes pendientes.
 - Desactivados por no usarse: Raspberry Pi Connect (enmascarado), VNC, CUPS (impresión), ModemManager y
   NetworkManager-wait-online. No se desinstalan: se recuperan con `systemctl enable --now <servicio>`
@@ -70,10 +74,12 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 - Comprobado: `rbp-base` activo y sin reinicios, SPI, I2C y audio en marcha, sin servicios fallidos.
 
 ## 2026-12-30
+### v-0.4.0 · Idiomas
 - Idiomas: textos de arranque, reloj, radio y media movidos a `idiomas.ini` (español e inglés).
 - Idioma activo: inglés (`idioma = en`), a petición del usuario, para probarlo.
 - Idiomas validado por el usuario.
 - Historial separado de `documentacion.md` en `bitacora.md`.
+### v-0.5.0 · Cartas de Magic
 - Cartas: revisada la documentación de Scryfall y creada la estructura de `programas/cartas` (sin implementar).
 - Cartas: `base.py` implementado (tablas `cartas` y `colores`, índices por nombre, colección y color; base en `datos/cartas.db`).
 - Cartas: `importar.py` implementado y probado en la Pi: 120.323 cartas en 309 s, RAM máx. 27 MB, base de 41 MB; si la versión no cambia, no descarga (1 s). 162 cartas sin URL de imagen.
@@ -83,3 +89,12 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 - Reloj modo 2 validado por el usuario; carta cada 15 s.
 - Reloj en modo 2 queda como arranque por defecto; documentado y subido a GitHub.
 - Reloj modo 2: el cambio de carta se sincroniza con el reloj (00, 15, 30 y 45).
+- Media probado con un fichero de cada tipo (muestras de samplelib.com en `media/` de la Pi) y carta de dos caras
+  (`fin 115`), validados por el usuario. El MP4 de muestra solo dibujó 19 de 114 cuadros.
+- 0.5.0: se crea el control de versión (`rbp-base/VERSION`); parches: reloj base, radio, media, idiomas y cartas.
+
+### v-0.5.1
+- La bitácora indica la versión de cada bloque y los commits la llevan delante.
+
+### v-0.5.2
+- Formato de versión: `v-a.b.c`.

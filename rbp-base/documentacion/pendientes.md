@@ -7,11 +7,9 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 - [ ] Cambiar entre las emisoras guardadas (por decidir cómo).
 - [ ] Añadir emisoras a `programas/radio/emisoras.ini` según se pidan.
 - [ ] Cartas de Magic (Scryfall): `programas/cartas` (implementado; quedan pruebas).
-  - [ ] Probar en la Pi: carta al azar, carta de dos caras y reimportar con versión nueva (la carta
-    concreta y `buscar` ya validadas).
+  - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
-- [ ] Media: probar con ficheros propios (imagen, GIF, vídeo y audio).
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
