@@ -170,3 +170,6 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.6.19
 - Radio del móvil: Corea del Sur y coreano en los selectores.
+
+### v-0.6.20
+- Radio: se admiten direcciones largas (KBS y otras se descartaban sin aviso). SBS responde 403 y no se puede oír.

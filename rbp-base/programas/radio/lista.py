@@ -37,7 +37,7 @@ def seleccion():
 
 def _valida(url):
     """Solo direcciones http(s): ffplay abriría también ficheros."""
-    return re.fullmatch(r"https?://\S{4,500}", url) is not None
+    return re.fullmatch(r"https?://\S{4,2000}", url) is not None
 
 
 def logos():

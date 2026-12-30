@@ -347,7 +347,7 @@ class Panel(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        largo = min(int(self.headers.get("Content-Length", 0)), 1000)
+        largo = min(int(self.headers.get("Content-Length", 0)), 16000)
         datos = parse_qs(self.rfile.read(largo).decode())
         accion = datos.get("accion", [""])[0]
         if accion.startswith("radio_"):
