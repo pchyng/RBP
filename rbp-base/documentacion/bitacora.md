@@ -105,3 +105,6 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 ### v-0.5.4
 - Barra de progreso de las actualizaciones en el reloj (`actualizar.py`, con modo `--simular`).
 - Barra validada en la pantalla por el usuario (simulada).
+
+### v-0.6.0 · Barra de actualizaciones
+- Parche: cierra el desarrollo subido como v-0.5.4.
