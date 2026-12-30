@@ -112,3 +112,7 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 ### v-0.6.1
 - Primera actualización real con `actualizar.py`: 4 paquetes (libwbclient0, libldb2, samba-libs, libsmbclient,
   4.17.12+dfsg-0+deb12u5), 0 eliminados; sin reinicio pendiente y `rbp-base` activo.
+
+### v-0.6.2
+- Tareas de VS Code (`.vscode/tasks.json`) para manejar la Pi, documentadas en `tareas.md`.
+- Pendiente de copiar a la Pi (estaba apagada).

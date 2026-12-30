@@ -51,7 +51,7 @@ Primer programa: reloj digital con semáforo de estado.
 - Arranque: `reloj` en modo 2 (hora, fecha y una carta al azar que cambia en los segundos 00, 15, 30 y 45, descargada en segundo
   plano; el estado solo se escribe si hay aviso o error). `modo = 1` recupera el reloj grande.
 
-Operación e instalación: ver `../README.md`.
+Operación e instalación: ver `../README.md`. Tareas de VS Code: ver `tareas.md`.
 
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).

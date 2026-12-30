@@ -1,0 +1,110 @@
+{
+  // Tareas de la Raspberry Pi. Uso: rbp-base/documentacion/tareas.md
+  "version": "2.0.0",
+  "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+  "inputs": [
+    { "id": "confirmar", "type": "pickString", "description": "¿Seguro?", "options": ["no", "si"], "default": "no" },
+    { "id": "carta", "type": "promptString", "description": "Nombre de la carta (en inglés)" }
+  ],
+  "tasks": [
+    {
+      "label": "RBP: copiar código",
+      "type": "process",
+      "command": "scp",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "-r",
+        "VERSION", "README.md", "arranque.py", "actualizar.py", "config.ini", "idiomas.ini",
+        "requirements.txt", "rbp-base.service", "comun", "programas", "documentacion",
+        "eva01@raspberrypi.local:/home/eva01/Desktop/rbp-base/"],
+      "options": { "cwd": "${workspaceFolder}/rbp-base" },
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: estado del reloj",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "systemctl status rbp-base --no-pager; cat /home/eva01/Desktop/rbp-base/VERSION"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: ver registro",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "journalctl -u rbp-base -n 30 --no-pager"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: reiniciar reloj",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "sudo systemctl restart rbp-base && systemctl is-active rbp-base"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: poner radio",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "cd /home/eva01/Desktop/rbp-base && sudo systemd-run --collect --unit=rbp-radio --uid=eva01 -p Conflicts=rbp-base.service $PWD/.venv/bin/python -u $PWD/arranque.py radio"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: quitar radio y volver al reloj",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "sudo systemctl stop rbp-radio; sudo systemctl start rbp-base && systemctl is-active rbp-base"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: mostrar carta (30 s)",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "cd /home/eva01/Desktop/rbp-base && sudo systemctl stop rbp-base; .venv/bin/python arranque.py cartas mostrar --nombre \"${input:carta}\" --segundos 30; sudo systemctl start rbp-base"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: actualizar cartas (Scryfall)",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "cd /home/eva01/Desktop/rbp-base && .venv/bin/python arranque.py cartas importar"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: simular barra de actualización",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "cd /home/eva01/Desktop/rbp-base && python3 actualizar.py --simular"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: actualizar sistema",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "test ${input:confirmar} = si && cd /home/eva01/Desktop/rbp-base && sudo python3 actualizar.py || echo Cancelado o con errores"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: reiniciar la Pi",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "test ${input:confirmar} = si && sudo systemctl reboot || echo Cancelado"],
+      "problemMatcher": []
+    },
+    {
+      "label": "RBP: apagar la Pi",
+      "type": "process",
+      "command": "ssh",
+      "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "eva01@raspberrypi.local",
+        "test ${input:confirmar} = si && sudo shutdown -h now || echo Cancelado"],
+      "problemMatcher": []
+    }
+  ]
+}
