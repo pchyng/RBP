@@ -167,3 +167,6 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 ### v-0.6.18
 - Marca Barcelona: se le asigna el logo de Radio Marca (el directorio no tiene uno para ella).
 - Radio del móvil y altavoz nuevo validados por el usuario; documentación al día.
+
+### v-0.6.19
+- Radio del móvil: Corea del Sur y coreano en los selectores.
