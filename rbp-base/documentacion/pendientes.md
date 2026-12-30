@@ -10,7 +10,6 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
   - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
-- [ ] Barra de actualización: probar con una actualización real (`sudo python3 actualizar.py`).
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
