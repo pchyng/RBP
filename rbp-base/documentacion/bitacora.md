@@ -140,3 +140,6 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.6.10
 - Panel móvil: "Ver pantalla" empieza desplegado. Validado por el usuario.
+
+### v-0.6.11
+- Panel móvil: sin iconos en los botones y página de documentación (`/docs`, `panel_docs.py`) desde el menú.

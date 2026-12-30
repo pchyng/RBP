@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlparse
 from comun import media
 from comun.idiomas import t
 from comun.pantalla import COPIA
+import panel_docs
 
 BASE = Path(__file__).resolve().parent
 CLAVE = BASE / "panel.local.ini"  # no se sube a git
@@ -163,10 +164,10 @@ def fila(nombre):
     f = html.escape(nombre)
     return (f'<div class="fila" style="margin-top:8px"><form method="post" style="flex:1;min-width:0">'
             f'<input type="hidden" name="accion" value="repetir">'
-            f'<button name="fichero" value="{f}" style="overflow:hidden">▶ {f}</button></form>'
+            f'<button name="fichero" value="{f}" style="overflow:hidden">{f}</button></form>'
             f'<form method="post" onsubmit="return confirm(\'{html.escape(t("panel_seguro"))}\')">'
             f'<input type="hidden" name="accion" value="borrar">'
-            f'<button class="peligro" name="fichero" value="{f}" style="width:56px">🗑</button></form></div>')
+            f'<button class="peligro" name="fichero" value="{f}" style="padding:10px 14px">{html.escape(t("panel_borrar"))}</button></form></div>')
 
 
 def seccion_media():
@@ -177,7 +178,7 @@ def seccion_media():
     admitidos = ",".join(sorted(e for grupo in media.TIPOS.values() for e in grupo))
     return f"""<details class="bloque" id="media"><summary>{x['media']}</summary>
 <input type="file" id="f" accept="{admitidos}">
-<button id="s" type="button">⬆ {x['subir']}</button>
+<button id="s" type="button">{x['subir']}</button>
 {botones}</details>
 <script>s.onclick=async()=>{{const a=f.files[0];if(!a)return;s.disabled=true;s.textContent="{x['subiendo']}";
 const r=await fetch("/subir?nombre="+encodeURIComponent(a.name),{{method:"POST",body:a}}).catch(()=>0);
@@ -199,6 +200,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .menu>div{position:absolute;right:0;width:200px;background:#1a2132;border:1px solid #2a3450;
 border-radius:14px;padding:6px 10px;z-index:1}
 img{display:block;margin:auto;width:240px;height:240px;background:#000;border-radius:8px}
+.item{display:block;text-align:center;background:#2a3450;color:inherit;text-decoration:none;border-radius:12px;padding:14px;margin:6px 0}
 .fila{display:flex;gap:10px}
 button,input{width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;
 color:inherit;background:#2a3450;padding:10px}
@@ -216,27 +218,27 @@ def pagina():
          ("pantalla", "ver", "modo1", "modo2", "radio", "cartas", "carta", "mostrar", "azar",
           "reiniciar", "apagar", "seguro")}
 
-    def boton(accion, icono, clase=""):
+    def boton(accion, clase=""):
         clase = "activo" if accion == activo else clase
-        return f'<button class="{clase}" name="accion" value="{accion}">{icono} {x[accion]}</button>'
+        return f'<button class="{clase}" name="accion" value="{accion}">{x[accion]}</button>'
 
-    def peligro(accion, icono):
+    def peligro(accion):
         return (f"""<form method="post" onsubmit="return confirm('{x[accion]}: {x['seguro']}')">"""
                 f'<input type="hidden" name="accion" value="{accion}">'
-                f'<button class="peligro">{icono} {x[accion]}</button></form>')
+                f'<button class="peligro">{x[accion]}</button></form>')
 
     return f"""<!DOCTYPE html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>RBP</title>
 <style>{ESTILO}</style><header><h1>RBP <small>v-{version}</small></h1>
-<details class="menu"><summary>☰</summary><div>{peligro('reiniciar', '🔄')}{peligro('apagar', '⏻')}</div></details></header>
+<details class="menu"><summary>☰</summary><div><a class="item" href="/docs">{html.escape(t('panel_docs'))}</a>{peligro('reiniciar')}{peligro('apagar')}</div></details></header>
 <details class="bloque" id="ver"><summary>{x['ver']}</summary><img id="copia" alt=""></details>
 <details class="bloque" id="pantalla"><summary>{x['pantalla']}</summary><form method="post">
-<div class="fila">{boton('modo1', '🕒')}{boton('modo2', '🃏')}</div>
-<p style="margin:10px 0 0">{boton('radio', '📻')}</p></form></details>
+<div class="fila">{boton('modo1')}{boton('modo2')}</div>
+<p style="margin:10px 0 0">{boton('radio')}</p></form></details>
 <details class="bloque" id="cartas"><summary>{x['cartas']}</summary><form method="post">
 <input name="carta" placeholder="{x['carta']}" required>
-<div class="fila"><button name="accion" value="carta">🔍 {x['mostrar']}</button>
-<button name="accion" value="azar" formnovalidate>🎲 {x['azar']}</button></div></form></details>
+<div class="fila"><button name="accion" value="carta">{x['mostrar']}</button>
+<button name="accion" value="azar" formnovalidate>{x['azar']}</button></div></form></details>
 {seccion_media()}
 <script>
 // Todo empieza cerrado; lo que abras sigue abierto al pulsar un botón
@@ -245,6 +247,39 @@ d.ontoggle=()=>{{sessionStorage[d.id]=d.open?"1":"";refrescar()}}}});
 function refrescar(){{if(ver.open&&!document.hidden)copia.src="/pantalla.jpg?"+Date.now()}}
 setInterval(refrescar,1000);refrescar()
 </script>"""
+
+
+ESTILO_DOCS = """
+main{background:#1a2132;border-radius:16px;padding:4px 16px;line-height:1.55;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}.enlace{display:block;background:#1a2132;border-radius:14px;
+padding:18px;margin:12px 0;text-transform:capitalize}.volver{color:#8ab4ff}
+h2,h3,h4{line-height:1.3;margin:20px 0 8px}h3{color:#8ab4ff}
+code,pre{background:#0f1420;border-radius:6px;font-size:14px}code{padding:1px 5px}
+pre{padding:10px;overflow-x:auto;overflow-wrap:normal}
+.tabla{overflow-x:auto;overflow-wrap:normal}table{border-collapse:collapse;font-size:14px}
+td{border:1px solid #2a3450;padding:6px 8px;vertical-align:top}
+.li{position:relative;padding-left:16px;margin:6px 0}.li::before{content:"•";position:absolute;left:2px}
+.n1{margin-left:18px}.n2{margin-left:36px}
+"""
+
+
+def pagina_docs(nombre):
+    """Lista de documentos o, con nombre, su contenido. None si no existe."""
+    docs = panel_docs.documentos()
+    if nombre and nombre not in docs:
+        return None
+    if nombre:
+        volver, titulo = "/docs", nombre
+        cuerpo = f"<main>{panel_docs.a_html(docs[nombre].read_text(encoding='utf-8'))}</main>"
+    else:
+        volver, titulo = "/", t("panel_docs")
+        cuerpo = "".join(f'<a class="enlace" href="/docs/{html.escape(n)}">{html.escape(n)}</a>'
+                         for n in docs)
+    return f"""<!DOCTYPE html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>RBP</title>
+<style>{ESTILO}{ESTILO_DOCS}</style>
+<a class="volver" href="{volver}">← {html.escape(t('panel_volver'))}</a>
+<h1>{html.escape(titulo.capitalize())}</h1>{cuerpo}"""
 
 
 class Panel(BaseHTTPRequestHandler):
@@ -271,6 +306,12 @@ class Panel(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             cuerpo, tipo = COPIA.read_bytes(), "image/jpeg"
+        elif self.path == "/docs" or self.path.startswith("/docs/"):
+            texto = pagina_docs(self.path[6:])
+            if texto is None:
+                self.send_error(404)
+                return
+            cuerpo, tipo = texto.encode(), "text/html; charset=utf-8"
         else:
             cuerpo, tipo = pagina().encode(), "text/html; charset=utf-8"
         self.send_response(200)
