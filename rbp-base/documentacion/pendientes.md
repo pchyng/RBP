@@ -1,6 +1,6 @@
 # Pendientes e ideas
 
-Quitar cada punto cuando se complete y anotarlo en el historial de `documentacion.md`.
+Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 
 ## Desarrollos pendientes
 - [ ] Media: vídeo con sonido sincronizado (aplazado; el Bluetooth añade retraso).
