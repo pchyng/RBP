@@ -13,7 +13,7 @@
       "command": "scp",
       "args": ["-i", "${userHome}/.ssh/rpi_key", "-o", "BatchMode=yes", "-r",
         "VERSION", "README.md", "arranque.py", "actualizar.py", "config.ini", "idiomas.ini",
-        "requirements.txt", "rbp-base.service", "panel.py", "panel_docs.py", "rbp-panel.service", "comun", "programas", "documentacion",
+        "requirements.txt", "rbp-base.service", "panel.py", "panel_docs.py", "panel_radio.py", "rbp-panel.service", "comun", "programas", "documentacion",
         "eva01@raspberrypi.local:/home/eva01/Desktop/rbp-base/"],
       "options": { "cwd": "${workspaceFolder}/rbp-base" },
       "problemMatcher": []

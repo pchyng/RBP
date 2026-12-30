@@ -7,6 +7,7 @@ En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambi
 
 ## Estructura
     arranque.py        lanza el programa configurado
+    panel.py           panel web para el móvil (panel_radio.py, panel_docs.py)
     actualizar.py      actualiza el sistema y avisa al reloj
     config.ini         qué programa arranca al encender y en qué idioma
     idiomas.ini        todos los textos (es, en)
@@ -24,8 +25,9 @@ En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambi
 ## Panel web
 `http://raspberrypi.local:8080` desde la misma red (usuario: cualquiera; PIN en `panel.local.ini` de la Pi).
 Instalar: `sudo cp rbp-panel.service /etc/systemd/system/ && sudo systemctl enable --now rbp-panel`.
-Desde el móvil se cambia de pantalla, se muestran cartas, se suben archivos de media (quedan solo en la
-Pi), y se reinicia o apaga.
+Desde el móvil se ve la pantalla, se cambia entre reloj y radio, se gestionan emisoras y volumen, se
+muestran cartas, se suben archivos de media y se leen estos documentos.
+Los archivos subidos quedan solo en la Pi. También se puede reiniciar o apagar.
 
 ## Operación
     sudo python3 actualizar.py          # actualizar el sistema, con barra en el reloj

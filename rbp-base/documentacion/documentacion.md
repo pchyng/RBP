@@ -18,7 +18,8 @@ Primer programa: reloj digital con semáforo de estado.
 | Matriz 5x5 RGB | I2C 0x74 | librería `rgbmatrix5x5` | reloj |
 | Monitor | HDMI | | escritorio |
 | Bluetooth 4.1/BLE | Integrado en la Pi 3 | activo; emparejado: Keyboard K380 | |
-| Altavoz IKEA "VAPPEBY Peanut" | Bluetooth (dirección en `config.local.ini`) | emparejado y de confianza; audio por PipeWire (usuario `eva01`) | |
+| Altavoz IKEA "GREJSIMOJS" | Bluetooth (dirección en `config.local.ini`) | salida de audio y de la radio; audio por PipeWire (usuario `eva01`) | radio, media |
+| Altavoz IKEA "VAPPEBY Peanut" | Bluetooth | emparejado y de confianza; ya no es la salida | |
 | Teclado y ratón inalámbricos | USB | MosArt y Trust | escritorio |
 
 ## Módulos conectados antes (no disponibles ahora)
@@ -54,6 +55,14 @@ Primer programa: reloj digital con semáforo de estado.
 - Panel de control móvil (`panel.py`, servicio `rbp-panel`, puerto 8080, con PIN en `panel.local.ini`):
   vista de la pantalla, cambio de pantalla (reloj, reloj con carta, radio), cartas (por nombre o al azar), subir y reproducir media
   (según la extensión, máx. 50 MB, con borrado), y menú con la documentación, reiniciar y apagar. Solo librería estándar y solo red local.
+
+- Radio desde el móvil (`/radio`, `panel_radio.py`): favoritas, volumen y explorador de Radio Browser
+  por nombre, país, idioma y género. `programas/radio/lista.py` une `emisoras.ini` (git) con
+  `emisoras.local.ini` y `seleccion.local.ini` (solo en la Pi); la radio cambia de emisora sin
+  reiniciarse. Solo se admiten direcciones http(s).
+- Logo de la emisora (`programas/radio/logo.py`): junto al reloj en la LCD; sin logo, pantalla normal.
+- Altavoz GREJSIMOJS: su dirección va en `programas/radio/config.local.ini`. Tras emparejarlo hubo que
+  reiniciar PipeWire (`systemctl --user restart wireplumber pipewire pipewire-pulse`).
 
 Operación e instalación: ver `../README.md`. Tareas de VS Code: ver `tareas.md`.
 

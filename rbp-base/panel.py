@@ -19,6 +19,8 @@ from comun import media
 from comun.idiomas import t
 from comun.pantalla import COPIA
 import panel_docs
+import panel_radio
+from panel_radio import ICONOS
 
 BASE = Path(__file__).resolve().parent
 CLAVE = BASE / "panel.local.ini"  # no se sube a git
@@ -167,7 +169,7 @@ def fila(nombre):
             f'<button name="fichero" value="{f}" style="overflow:hidden">{f}</button></form>'
             f'<form method="post" onsubmit="return confirm(\'{html.escape(t("panel_seguro"))}\')">'
             f'<input type="hidden" name="accion" value="borrar">'
-            f'<button class="peligro" name="fichero" value="{f}" style="padding:10px 14px">{html.escape(t("panel_borrar"))}</button></form></div>')
+            f'<button class="peligro" name="fichero" value="{f}" style="width:56px;color:#ffb4b4" aria-label="{html.escape(t("panel_borrar"))}">{ICONOS["papelera"]}</button></form></div>')
 
 
 def seccion_media():
@@ -231,11 +233,11 @@ def pagina():
     return f"""<!DOCTYPE html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>RBP</title>
 <style>{ESTILO}</style><header><h1>RBP <small>v-{version}</small></h1>
-<details class="menu"><summary>☰</summary><div><a class="item" href="/docs">{html.escape(t('panel_docs'))}</a>{peligro('reiniciar')}{peligro('apagar')}</div></details></header>
+<details class="menu"><summary>☰</summary><div><a class="item" href="/radio">{x['radio']}</a><a class="item" href="/docs">{html.escape(t('panel_docs'))}</a>{peligro('reiniciar')}{peligro('apagar')}</div></details></header>
 <details class="bloque" id="ver"><summary>{x['ver']}</summary><img id="copia" alt=""></details>
 <details class="bloque" id="pantalla"><summary>{x['pantalla']}</summary><form method="post">
 <div class="fila">{boton('modo1')}{boton('modo2')}</div>
-<p style="margin:10px 0 0">{boton('radio')}</p></form></details>
+<p style="margin:10px 0 0">{boton('radio')}</p></form><a class="item" href="/radio">{html.escape(t('panel_gestionar'))}</a></details>
 <details class="bloque" id="cartas"><summary>{x['cartas']}</summary><form method="post">
 <input name="carta" placeholder="{x['carta']}" required>
 <div class="fila"><button name="accion" value="carta">{x['mostrar']}</button>
@@ -307,6 +309,10 @@ class Panel(BaseHTTPRequestHandler):
                 self.send_error(404)
                 return
             cuerpo, tipo = COPIA.read_bytes(), "image/jpeg"
+        elif urlparse(self.path).path == "/radio":
+            activa = subprocess.run(["systemctl", "is-active", "-q", "rbp-radio"]).returncode == 0
+            cuerpo = panel_radio.pagina(ESTILO, activa, parse_qs(urlparse(self.path).query)).encode()
+            tipo = "text/html; charset=utf-8"
         elif self.path == "/docs" or self.path.startswith("/docs/"):
             texto = pagina_docs(self.path[6:])
             if texto is None:
@@ -344,10 +350,20 @@ class Panel(BaseHTTPRequestHandler):
         largo = min(int(self.headers.get("Content-Length", 0)), 1000)
         datos = parse_qs(self.rfile.read(largo).decode())
         accion = datos.get("accion", [""])[0]
-        campo = "fichero" if accion in ("repetir", "borrar") else "carta"
-        ejecutar(accion, datos.get(campo, [""])[0].strip())
+        if accion.startswith("radio_"):
+            panel_radio.accion(accion, datos)
+            if accion in ("radio_play", "radio_probar"):
+                cancelar()
+                if subprocess.run(["systemctl", "is-active", "-q", "rbp-radio"]).returncode:
+                    subprocess.run(RADIO)
+            elif accion == "radio_parar":
+                subprocess.run("sudo systemctl stop rbp-radio; sudo systemctl restart rbp-base", shell=True)
+            time.sleep(1)
+        else:
+            campo = "fichero" if accion in ("repetir", "borrar") else "carta"
+            ejecutar(accion, datos.get(campo, [""])[0].strip())
         self.send_response(303)
-        self.send_header("Location", "/")
+        self.send_header("Location", self.path)
         self.end_headers()
 
 

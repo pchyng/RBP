@@ -146,3 +146,24 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.6.12
 - Panel móvil: separación entre los botones de reiniciar y apagar del menú.
+
+### v-0.6.13
+- Panel móvil: página de radio (emisoras, volumen y buscador de Radio Browser); la radio cambia de emisora sin reiniciarse.
+
+### v-0.6.14
+- Nuevo altavoz IKEA GREJSIMOJS emparejado, como salida de audio y de la radio (hubo que reiniciar PipeWire
+  para que apareciera). Volumen de la radio con barra deslizante.
+
+### v-0.6.15
+- Radio: matriz desactivada (`activa = no`), como en el reloj.
+
+### v-0.6.16
+- Radio del móvil: explorar las más escuchadas por país, idioma y género; reproducir sin guardar, estrella
+  para favoritas y papelera (también en media).
+
+### v-0.6.17
+- Radio: logo de la emisora en la LCD (junto al reloj, nombre abajo) y en la web.
+
+### v-0.6.18
+- Marca Barcelona: se le asigna el logo de Radio Marca (el directorio no tiene uno para ella).
+- Radio del móvil y altavoz nuevo validados por el usuario; documentación al día.

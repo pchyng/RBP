@@ -57,7 +57,7 @@ class Pantalla:
             centrado(218, motivos[0] if motivos else estado, self.chica, color)
         self.imagen(img)
 
-    def mostrar_con_carta(self, ahora, nivel, motivos, carta=None, progreso=None):
+    def mostrar_con_carta(self, ahora, nivel, motivos, carta=None, progreso=None, titulo=None):
         """Modo 2: hora arriba, fecha a la izquierda y una carta a la derecha."""
         img = Image.new("RGB", (240, 240))
         d = ImageDraw.Draw(img)
@@ -83,6 +83,9 @@ class Pantalla:
         elif progreso:
             alto = 112
             self._barra(d, progreso)
+        elif titulo:
+            alto = 122
+            texto(120, 227, titulo[:18], self.chica, (0, 200, 80))
         if carta:
             carta = ImageOps.contain(carta, (120, alto))
             img.paste(carta, (172 - carta.width // 2, 88))

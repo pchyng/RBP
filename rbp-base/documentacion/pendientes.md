@@ -4,15 +4,12 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 
 ## Desarrollos pendientes
 - [ ] Media: vídeo con sonido sincronizado (aplazado; el Bluetooth añade retraso).
-- [ ] Cambiar entre las emisoras guardadas (por decidir cómo).
 - [ ] Añadir emisoras a `programas/radio/emisoras.ini` según se pidan.
 - [ ] Cartas de Magic (Scryfall): `programas/cartas` (implementado; quedan pruebas).
   - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
 - [ ] Panel móvil: probar la subida de vídeo y audio desde el móvil.
-- [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
-- [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
 - [ ] Radio: apagar y encender el altavoz, y comprobar que reconecta sola.
 - [ ] Radio: cortar la red y comprobar el aviso y la recuperación.

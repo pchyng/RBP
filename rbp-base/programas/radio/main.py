@@ -17,6 +17,8 @@ from comun import salud
 from comun.idiomas import t
 from comun.matriz import Semaforo
 from comun.pantalla import Pantalla
+from programas.radio import lista
+from programas.radio.logo import Logo
 
 
 class Radio:
@@ -93,19 +95,18 @@ def main():
                   logging.StreamHandler()])
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
-    emisoras = configparser.ConfigParser(interpolation=None)
-    emisoras.read(BASE / "emisoras.ini", encoding="utf-8")
-    elegida = cfg.get("radio", "emisora")
-    if elegida not in emisoras:
-        sys.exit(t("emisora_desconocida", emisora=elegida))
-    emisora = emisoras[elegida]["nombre"]
-    radio = Radio(emisoras[elegida]["url"], cfg.get("radio", "altavoz"),
-                  cfg.getint("radio", "volumen"))
+    sonando = lista.actual()
+    if not sonando:
+        sys.exit(t("emisora_desconocida", emisora=cfg.get("radio", "emisora")))
+    emisora = sonando[0]
+    logo = Logo(sonando[1], lista.logos().get(sonando[1], ""))
+    radio = Radio(sonando[1], cfg.get("radio", "altavoz"), sonando[2])
     matriz = Semaforo(brillo=cfg.getfloat("matriz", "brillo"),
                       periodo=cfg.getfloat("matriz", "periodo"),
                       brillo_reloj=cfg.getfloat("matriz", "brillo_reloj"),
                       giro=cfg.getint("matriz", "giro"),
                       modo=cfg.get("matriz", "modo"),
+                      activa=cfg.getboolean("matriz", "activa", fallback=True),
                       apagar_ok_tras=cfg.getfloat("matriz", "apagar_ok_tras"))
     matriz.start()
     pantalla = None
@@ -118,6 +119,13 @@ def main():
         nivel, motivos, proxima = salud.OK, [], 0
         while True:
             try:
+                nueva = lista.actual()
+                if nueva and nueva != sonando:  # cambiada desde el panel
+                    sonando, emisora = nueva, nueva[0]
+                    radio.parar()
+                    radio.url, radio.volumen, radio.fallos = nueva[1], nueva[2], 0
+                    proxima = 0
+                    logo = Logo(nueva[1], lista.logos().get(nueva[1], ""))
                 if time.monotonic() >= proxima:
                     proxima = time.monotonic() + 5
                     nivel, motivos = salud.revisar(cfg["limites"])
@@ -127,7 +135,12 @@ def main():
                     elif motivo:
                         motivos.append(motivo)
                     nivel = max(nivel, nivel_radio)
-                pantalla.mostrar(datetime.now(), nivel, motivos, titulo=emisora)
+                if logo.imagen:
+                    pantalla.mostrar_con_carta(datetime.now(), nivel, motivos, logo.imagen,
+                                               titulo=emisora)
+                else:
+                    pantalla.mostrar(datetime.now(), nivel, motivos, titulo=emisora)
+                Path("/dev/shm/rbp-radio").write_text(motivos[0] if motivos else "")
             except Exception:
                 logging.exception(t("fallo_ciclo"))
                 nivel, motivos = salud.ERROR, [t("ver_logs")]
