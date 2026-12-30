@@ -10,6 +10,7 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
   - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
+- [ ] Panel móvil: validar desde el móvil los botones y la subida de archivos (vídeo y audio incluidos).
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
@@ -23,7 +24,6 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 - Radio despertador: a una hora fijada suena la radio o un audio (`media`). Esfuerzo bajo.
 - Tiempo en el reloj: temperatura y previsión (p. ej. API gratuita de Open-Meteo). Esfuerzo bajo.
 - Ficha de la carta al pulsar una tecla: nombre, colección y precio. Esfuerzo medio.
-- Panel web desde el móvil para cambiar modo, emisora y ajustes (red local). Esfuerzo medio-alto.
 - Copia de seguridad de la tarjeta SD (el sistema y su configuración no están en GitHub).
 - Usar la matriz 5x5 solo para avisos (alarma, fallo de red).
 - Reservar la IP de la Pi en el router.

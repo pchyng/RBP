@@ -26,7 +26,7 @@ def main():
     demo = args.parse_args().demo
 
     cfg = configparser.ConfigParser()
-    if not cfg.read(BASE / "config.ini", encoding="utf-8"):
+    if not cfg.read([BASE / "config.ini", BASE / "config.local.ini"], encoding="utf-8"):
         sys.exit(t("sin_config"))
 
     (BASE / "logs").mkdir(exist_ok=True)

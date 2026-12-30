@@ -1,0 +1,15 @@
+[Unit]
+Description=RBP: panel web
+After=network.target
+
+[Service]
+User=eva01
+WorkingDirectory=/home/eva01/Desktop/rbp-base
+ExecStart=/home/eva01/Desktop/rbp-base/.venv/bin/python -u panel.py
+Restart=on-failure
+RestartSec=5
+# Al reiniciar el panel no se cortan las cartas en marcha
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

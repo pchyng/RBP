@@ -51,6 +51,10 @@ Primer programa: reloj digital con semáforo de estado.
 - Arranque: `reloj` en modo 2 (hora, fecha y una carta al azar que cambia en los segundos 00, 15, 30 y 45, descargada en segundo
   plano; el estado solo se escribe si hay aviso o error). `modo = 1` recupera el reloj grande.
 
+- Panel de control móvil (`panel.py`, servicio `rbp-panel`, puerto 8080, con PIN en `panel.local.ini`):
+  pantalla (reloj, reloj con carta, radio), cartas (por nombre o al azar), subir y reproducir media
+  (según la extensión, máx. 50 MB), reiniciar y apagar. Solo librería estándar y solo red local.
+
 Operación e instalación: ver `../README.md`. Tareas de VS Code: ver `tareas.md`.
 
 ## Pendiente

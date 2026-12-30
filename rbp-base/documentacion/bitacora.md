@@ -116,3 +116,15 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 ### v-0.6.2
 - Tareas de VS Code (`.vscode/tasks.json`) para manejar la Pi, documentadas en `tareas.md`.
 - Pendiente de copiar a la Pi (estaba apagada).
+
+### v-0.6.3
+- Panel web básico (`panel.py`, servicio `rbp-panel`) con PIN: reloj, radio, carta y apagar. Sin instalar ni probar.
+
+### v-0.6.4
+- Panel web: elegir entre los dos modos del reloj (se guarda en `programas/reloj/config.local.ini`), reiniciar la Pi y nuevo diseño.
+
+### v-0.6.5
+- Panel web: botón de carta al azar (30 s).
+
+### v-0.6.6
+- Panel web: subir archivos desde el móvil a `media/` según su tipo (máx. 50 MB) y reproducirlos. No van a git.
