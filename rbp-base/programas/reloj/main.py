@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from comun import salud
+from comun.idiomas import t
 from comun.matriz import Semaforo
 from comun.pantalla import Pantalla
 
@@ -19,14 +20,14 @@ BASE = Path(__file__).resolve().parent
 
 
 def main():
-    args = argparse.ArgumentParser(description=__doc__)
+    args = argparse.ArgumentParser(description=t("ayuda_reloj"))
     args.add_argument("--demo", action="store_true",
-                      help="recorre verde, amarillo y rojo cada 8 segundos")
+                      help=t("ayuda_demo"))
     demo = args.parse_args().demo
 
     cfg = configparser.ConfigParser()
     if not cfg.read(BASE / "config.ini", encoding="utf-8"):
-        sys.exit("No se encuentra config.ini")
+        sys.exit(t("sin_config"))
 
     (BASE / "logs").mkdir(exist_ok=True)
     logging.basicConfig(
@@ -51,31 +52,31 @@ def main():
         pantalla = Pantalla(ranura=cfg.get("pantalla", "ranura"),
                             rotacion=cfg.getint("pantalla", "rotacion"),
                             brillo=cfg.getfloat("pantalla", "brillo", fallback=1.0))
-        logging.info("Reloj en marcha")
+        logging.info(t("reloj_en_marcha"))
         nivel, motivos, proxima = salud.OK, [], 0
         while True:
             try:
                 if demo:
                     nivel = int(time.monotonic() / 8) % 3
-                    motivos = [["Demo: OK", "Demo: aviso", "Demo: error"][nivel]]
+                    motivos = [t(("demo_ok", "demo_aviso", "demo_error")[nivel])]
                 elif time.monotonic() >= proxima:
                     nivel, motivos = salud.revisar(cfg["limites"])
                     proxima = time.monotonic() + 5
                 pantalla.mostrar(datetime.now(), nivel, motivos)
             except Exception:
-                logging.exception("Fallo en el ciclo principal")
-                nivel, motivos = salud.ERROR, ["Ver logs"]
+                logging.exception(t("fallo_ciclo"))
+                nivel, motivos = salud.ERROR, [t("ver_logs")]
                 proxima = time.monotonic() + 5
             matriz.latir(nivel)
             if (nivel, motivos[:1]) != anterior:
-                logging.info("Estado %s %s", nivel, motivos)
+                logging.info(t("estado", nivel=nivel, motivos=motivos))
                 anterior = (nivel, motivos[:1])
             time.sleep(1 - time.time() % 1)
     except KeyboardInterrupt:
         pass
     except Exception:
         # Sin pantalla: la matriz queda en rojo hasta que se pare el programa
-        logging.exception("No se pudo iniciar la pantalla")
+        logging.exception(t("fallo_pantalla"))
         matriz.latir(salud.ERROR)
         try:
             while True:
@@ -87,7 +88,7 @@ def main():
         matriz.apagar()
         if pantalla:
             pantalla.apagar()
-        logging.info("Reloj detenido")
+        logging.info(t("reloj_detenido"))
 
 
 if __name__ == "__main__":

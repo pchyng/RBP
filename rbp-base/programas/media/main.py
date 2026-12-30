@@ -15,6 +15,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parents[1]))
 
 from comun import media
+from comun.idiomas import t
 
 
 def abrir_pantalla():
@@ -27,13 +28,12 @@ def abrir_pantalla():
                         rotacion=cfg.getint("pantalla", "rotacion", fallback=90),
                         brillo=cfg.getfloat("pantalla", "brillo", fallback=0.6))
     except OSError as error:
-        sys.exit(f"No se puede usar la pantalla ({error}).\n"
-                 "Si está el reloj en marcha: sudo systemctl stop rbp-base")
+        sys.exit(t("pantalla_no_disponible", error=error))
 
 
 def main():
     args = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+        description=t("ayuda_media"), formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("accion", choices=["listar", "mostrar", "reproducir"])
     args.add_argument("fichero", nargs="?")
     args.add_argument("--segundos", type=float, default=10)
@@ -42,10 +42,10 @@ def main():
 
     if opciones.accion == "listar":
         for tipo, ficheros in media.listar().items():
-            print(f"{tipo}: {', '.join(ficheros) or '(vacía)'}")
+            print(f"{tipo}: {', '.join(ficheros) or t('carpeta_vacia')}")
         return
     if not opciones.fichero:
-        args.error("falta el nombre del fichero")
+        args.error(t("falta_fichero"))
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     pantalla = None
@@ -58,7 +58,7 @@ def main():
         resultado = media.mostrar(opciones.fichero, pantalla=pantalla,
                                   segundos=opciones.segundos)
         if resultado:
-            print(f"Cuadros dibujados: {resultado[1]} de {resultado[0]}")
+            print(t("cuadros_dibujados", dibujados=resultado[1], total=resultado[0]))
     except (FileNotFoundError, ValueError, RuntimeError) as error:
         sys.exit(str(error))
     except KeyboardInterrupt:

@@ -14,6 +14,7 @@ from datetime import datetime
 
 from rgbmatrix5x5 import RGBMatrix5x5
 
+from .idiomas import t
 from .salud import AVISO, ERROR, OK
 
 COLORES = {OK: (0, 255, 0), AVISO: (255, 160, 0), ERROR: (255, 0, 0)}
@@ -111,7 +112,7 @@ class Semaforo(threading.Thread):
             try:
                 self._pintar({(x, y): NEGRO for x in range(5) for y in range(5)})
             except OSError:
-                logging.exception("Fallo al apagar la matriz")
+                logging.exception(t("fallo_apagar_matriz"))
             return
         while not self._parar.is_set():
             ahora = time.monotonic()
@@ -131,7 +132,7 @@ class Semaforo(threading.Thread):
                     self._pintar(leds)
                     self._pintado = leds
             except OSError:
-                logging.exception("Fallo al escribir en la matriz")
+                logging.exception(t("fallo_escribir_matriz"))
                 self._pintado = None
                 self._parar.wait(5)
             self._parar.wait(0.05)

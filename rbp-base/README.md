@@ -4,11 +4,12 @@ Base de los programas de la Raspberry Pi (Pimoroni Breakout Garden SPI).
 
 ## Estructura
     arranque.py        lanza el programa configurado
-    config.ini         qué programa arranca al encender
+    config.ini         qué programa arranca al encender y en qué idioma
+    idiomas.ini        todos los textos (es, en)
     rbp-base.service   servicio systemd
     requirements.txt   librerías (entorno común .venv)
     documentacion/
-    comun/             pantalla, matriz y salud, compartidos
+    comun/             pantalla, matriz, salud, media e idiomas, compartidos
     programas/         cada programa en su carpeta, con main.py y README.md
         reloj/
         radio/
@@ -32,6 +33,10 @@ Ejecutar otro programa solo hasta el próximo reinicio (ejemplo: radio):
         "$PWD/.venv/bin/python" -u "$PWD/arranque.py" radio
 
 Volver al de arranque: `sudo systemctl start rbp-base`.
+
+## Idioma
+`idioma = es` o `en` en `config.ini`; después, `sudo systemctl restart rbp-base`.
+Los textos nuevos van en `idiomas.ini`, nunca en el código.
 
 ## Añadir un programa
 Crear `programas/<nombre>/main.py` y poner `programa = <nombre>` en `config.ini`.

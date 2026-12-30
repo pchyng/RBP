@@ -39,6 +39,11 @@ Primer programa: reloj digital con semáforo de estado.
 - El latido va en un hilo aparte; si el reloj se bloquea más de 10 s, pasa a rojo.
 - La matriz se apaga 30 s después de arrancar si el estado es verde.
 
+- Todos los textos están en `idiomas.ini` (una sección por idioma: `es`, `en`) y se usan con
+  `t("clave")` (`comun/idiomas.py`). El idioma es `idioma` en el `config.ini` central. Ningún
+  texto va escrito en el código. Los nombres de órdenes, opciones, carpetas y emisoras no se traducen,
+  ni la descripción de `rbp-base.service` (systemd no puede leer el fichero).
+
 Operación e instalación: ver `../README.md`.
 
 ## Historial
@@ -108,6 +113,11 @@ Operación e instalación: ver `../README.md`.
   (Connect, con `systemctl --user unmask`).
 - Antes y después: arranque 35 s → 16 s; RAM disponible 563 → 545 MiB; disco usado 6,6 → 7,0 GB.
 - Comprobado: `rbp-base` activo y sin reinicios, SPI, I2C y audio en marcha, sin servicios fallidos.
+
+### 2026-12-30
+- Idiomas: textos de arranque, reloj, radio y media movidos a `idiomas.ini` (español e inglés).
+- Idioma activo: inglés (`idioma = en`), a petición del usuario, para probarlo.
+- Idiomas validado por el usuario.
 
 ## Pendiente
 Ver `pendientes.md` (desarrollos, pruebas e ideas).

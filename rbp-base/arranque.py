@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from comun.idiomas import t
+
 BASE = Path(__file__).resolve().parent
 
 
@@ -14,13 +16,13 @@ def main():
     # Un nombre en la línea de comandos tiene prioridad sobre config.ini
     nombre = sys.argv[1] if len(sys.argv) > 1 else cfg.get("arranque", "programa", fallback="")
     if not nombre:
-        print("Sin programa configurado; no se lanza nada.")
+        print(t("sin_programa"))
         return
     programa = BASE / "programas" / nombre / "main.py"
     if not programa.is_file():
-        print(f"Programa no disponible: {programa}")
+        print(t("programa_no_disponible", ruta=programa))
         return
-    print(f"Lanzando {nombre}", flush=True)
+    print(t("lanzando", nombre=nombre), flush=True)
     # Sustituye este proceso: las señales de parada llegan directas al programa
     os.execv(sys.executable, [sys.executable, str(programa), *sys.argv[2:]])
 

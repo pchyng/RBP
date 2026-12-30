@@ -2,15 +2,15 @@
 import st7789
 from PIL import Image, ImageDraw, ImageFont
 
+from .idiomas import t
 from .salud import AVISO, ERROR, OK
 
 FUENTE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
-MESES = ["ene", "feb", "mar", "abr", "may", "jun",
-         "jul", "ago", "sep", "oct", "nov", "dic"]
-ESTADOS = {OK: ("TODO OK", (0, 200, 80)),
-           AVISO: ("AVISO", (255, 170, 0)),
-           ERROR: ("ERROR", (255, 50, 50))}
+DIAS = t("dias").split(",")
+MESES = t("meses").split(",")
+ESTADOS = {OK: (t("estado_ok"), (0, 200, 80)),
+           AVISO: (t("estado_aviso"), (255, 170, 0)),
+           ERROR: (t("estado_error"), (255, 50, 50))}
 # Ranuras SPI del Breakout Garden: (chip select, GPIO de la retroiluminación)
 RANURAS = {"delante": (1, 19), "detras": (0, 18)}
 
@@ -28,7 +28,7 @@ class Pantalla:
         self.chica = ImageFont.truetype(FUENTE, 22)
 
     def mostrar(self, ahora, nivel, motivos, titulo=None):
-        """titulo sustituye al "TODO OK" de abajo (p. ej. la emisora)."""
+        """titulo sustituye al estado correcto de abajo (p. ej. la emisora)."""
         img = Image.new("RGB", (240, 240))
         d = ImageDraw.Draw(img)
 
@@ -38,7 +38,7 @@ class Pantalla:
         centrado(34, DIAS[ahora.weekday()], self.media, (255, 255, 255))
         centrado(98, ahora.strftime("%H:%M"), self.grande, (255, 255, 255))
         centrado(148, ahora.strftime("%S"), self.media, (0, 180, 255))
-        fecha = f"{ahora.day} {MESES[ahora.month - 1]} {ahora.year}"
+        fecha = t("fecha", dia=ahora.day, mes=MESES[ahora.month - 1], anio=ahora.year)
         centrado(184, fecha, self.chica, (200, 200, 200))
         estado, color = ESTADOS[nivel]
         if nivel == OK and titulo:

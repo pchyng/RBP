@@ -14,6 +14,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE.parents[1]))
 
 from comun import salud
+from comun.idiomas import t
 from comun.matriz import Semaforo
 from comun.pantalla import Pantalla
 
@@ -43,12 +44,12 @@ class Radio:
             self.parar()
             if ahora - self.ultimo_intento > 30 and (
                     self.conexion is None or self.conexion.poll() is not None):
-                logging.info("Conectando el altavoz")
+                logging.info(t("conectando_altavoz"))
                 self.conexion = subprocess.Popen(
                     ["bluetoothctl", "--timeout", "15", "connect", self.mac],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 self.ultimo_intento = ahora
-            return salud.AVISO, "Sin altavoz"
+            return salud.AVISO, t("sin_altavoz")
 
         if self.reproductor and self.reproductor.poll() is None:
             if ahora - self.arrancado > 30:
@@ -56,7 +57,7 @@ class Radio:
             return salud.OK, None
 
         if self.reproductor:
-            logging.warning("El reproductor terminó (código %s)", self.reproductor.returncode)
+            logging.warning(t("reproductor_terminado", codigo=self.reproductor.returncode))
             self.fallos += 1
         self.reproductor = subprocess.Popen(
             ["ffplay", "-nodisp", "-autoexit", "-loglevel", "error",
@@ -66,8 +67,8 @@ class Radio:
             env=self.entorno, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         self.arrancado = ahora
         if self.fallos >= 3:
-            return salud.ERROR, "Radio sin señal"
-        return (salud.AVISO, "Reconectando") if self.fallos else (salud.OK, None)
+            return salud.ERROR, t("radio_sin_senal")
+        return (salud.AVISO, t("reconectando")) if self.fallos else (salud.OK, None)
 
     def parar(self):
         if self.reproductor:
@@ -82,7 +83,7 @@ class Radio:
 def main():
     cfg = configparser.ConfigParser()
     if not cfg.read(BASE / "config.ini", encoding="utf-8"):
-        sys.exit("No se encuentra config.ini")
+        sys.exit(t("sin_config"))
     cfg.read(BASE / "config.local.ini", encoding="utf-8")
 
     (BASE / "logs").mkdir(exist_ok=True)
@@ -96,7 +97,7 @@ def main():
     emisoras.read(BASE / "emisoras.ini", encoding="utf-8")
     elegida = cfg.get("radio", "emisora")
     if elegida not in emisoras:
-        sys.exit(f"La emisora '{elegida}' no está en emisoras.ini")
+        sys.exit(t("emisora_desconocida", emisora=elegida))
     emisora = emisoras[elegida]["nombre"]
     radio = Radio(emisoras[elegida]["url"], cfg.get("radio", "altavoz"),
                   cfg.getint("radio", "volumen"))
@@ -113,7 +114,7 @@ def main():
         pantalla = Pantalla(ranura=cfg.get("pantalla", "ranura"),
                             rotacion=cfg.getint("pantalla", "rotacion"),
                             brillo=cfg.getfloat("pantalla", "brillo", fallback=1.0))
-        logging.info("Radio en marcha: %s", emisora)
+        logging.info(t("radio_en_marcha", emisora=emisora))
         nivel, motivos, proxima = salud.OK, [], 0
         while True:
             try:
@@ -128,11 +129,11 @@ def main():
                     nivel = max(nivel, nivel_radio)
                 pantalla.mostrar(datetime.now(), nivel, motivos, titulo=emisora)
             except Exception:
-                logging.exception("Fallo en el ciclo principal")
-                nivel, motivos = salud.ERROR, ["Ver logs"]
+                logging.exception(t("fallo_ciclo"))
+                nivel, motivos = salud.ERROR, [t("ver_logs")]
             matriz.latir(nivel)
             if (nivel, motivos[:1]) != anterior:
-                logging.info("Estado %s %s", nivel, motivos)
+                logging.info(t("estado", nivel=nivel, motivos=motivos))
                 anterior = (nivel, motivos[:1])
             time.sleep(1 - time.time() % 1)
     except KeyboardInterrupt:
@@ -142,7 +143,7 @@ def main():
         matriz.apagar()
         if pantalla:
             pantalla.apagar()
-        logging.info("Radio detenida")
+        logging.info(t("radio_detenida"))
 
 
 if __name__ == "__main__":

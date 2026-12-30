@@ -3,6 +3,8 @@ import shutil
 import socket
 import subprocess
 
+from .idiomas import t
+
 OK, AVISO, ERROR = 0, 1, 2
 
 
@@ -40,37 +42,37 @@ def revisar(cfg):
     """cfg: sección [limites] de config.ini."""
     problemas = []
 
-    t = temperatura()
-    if t >= cfg.getfloat("temp_error"):
-        problemas.append((ERROR, f"Temp {t:.0f}C"))
-    elif t >= cfg.getfloat("temp_aviso"):
-        problemas.append((AVISO, f"Temp {t:.0f}C"))
+    grados = temperatura()
+    if grados >= cfg.getfloat("temp_error"):
+        problemas.append((ERROR, t("temperatura", valor=f"{grados:.0f}")))
+    elif grados >= cfg.getfloat("temp_aviso"):
+        problemas.append((AVISO, t("temperatura", valor=f"{grados:.0f}")))
 
     disco = shutil.disk_usage("/")
     uso = 100 * disco.used / disco.total
     if uso >= cfg.getfloat("disco_error"):
-        problemas.append((ERROR, f"Disco {uso:.0f}%"))
+        problemas.append((ERROR, t("disco", valor=f"{uso:.0f}")))
     elif uso >= cfg.getfloat("disco_aviso"):
-        problemas.append((AVISO, f"Disco {uso:.0f}%"))
+        problemas.append((AVISO, t("disco", valor=f"{uso:.0f}")))
 
     libre = memoria_libre_mb()
     if libre <= cfg.getfloat("memoria_error_mb"):
-        problemas.append((ERROR, "Sin memoria"))
+        problemas.append((ERROR, t("sin_memoria")))
     elif libre <= cfg.getfloat("memoria_aviso_mb"):
-        problemas.append((AVISO, "Poca memoria"))
+        problemas.append((AVISO, t("poca_memoria")))
 
     throttled = _salida("vcgencmd", "get_throttled")
     if "=" in throttled:
         bits = int(throttled.split("=")[1], 16)
         if bits & 0x1:
-            problemas.append((ERROR, "Voltaje bajo"))
+            problemas.append((ERROR, t("voltaje_bajo")))
         elif bits & 0x6:
-            problemas.append((AVISO, "CPU limitada"))
+            problemas.append((AVISO, t("cpu_limitada")))
 
     if not hay_red():
-        problemas.append((AVISO, "Sin red"))
+        problemas.append((AVISO, t("sin_red")))
     if _salida("timedatectl", "show", "-p", "NTPSynchronized", "--value") == "no":
-        problemas.append((AVISO, "Hora sin sync"))
+        problemas.append((AVISO, t("hora_sin_sync")))
 
     nivel = max((n for n, _ in problemas), default=OK)
     problemas.sort(reverse=True)

@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps, ImageSequence
 
+from .idiomas import t
+
 MEDIA = Path(__file__).resolve().parents[1] / "media"
 LADO = 240
 FPS_VIDEO = 20
@@ -32,7 +34,7 @@ def tipo_de(nombre):
     for tipo, extensiones in TIPOS.items():
         if extension in extensiones:
             return tipo
-    raise ValueError(f"Formato no admitido: {nombre}")
+    raise ValueError(t("formato_no_admitido", nombre=nombre))
 
 
 def buscar(nombre):
@@ -41,7 +43,7 @@ def buscar(nombre):
     for ruta in (Path(nombre), MEDIA / tipo / nombre):
         if ruta.is_file():
             return ruta.resolve(), tipo
-    raise FileNotFoundError(f"No existe {nombre} (buscado también en media/{tipo}/)")
+    raise FileNotFoundError(t("fichero_no_existe", nombre=nombre, tipo=tipo))
 
 
 def listar():
@@ -68,7 +70,7 @@ def mostrar(nombre, pantalla=None, segundos=10):
     """
     ruta, tipo = buscar(nombre)
     if tipo == "audio":
-        raise ValueError("Para audio usa reproducir()")
+        raise ValueError(t("usa_reproducir"))
     propia = pantalla is None
     if propia:
         from .pantalla import Pantalla
@@ -128,7 +130,7 @@ def _video(ruta, pantalla):
         proceso.kill()
         proceso.wait()
     if not total:
-        raise RuntimeError(f"No se pudo leer el vídeo {ruta.name}")
+        raise RuntimeError(t("video_ilegible", nombre=ruta.name))
     return total, dibujados
 
 
@@ -137,7 +139,7 @@ def reproducir(nombre, volumen=70, esperar=True):
     el proceso para poder seguir y pararlo con .terminate()."""
     ruta, tipo = buscar(nombre)
     if tipo != "audio":
-        raise ValueError("reproducir() solo admite audio")
+        raise ValueError(t("solo_audio"))
     # Sesión de audio del usuario (un servicio de arranque no la hereda)
     entorno = dict(os.environ, SDL_AUDIODRIVER="pulse",
                    XDG_RUNTIME_DIR=f"/run/user/{os.getuid()}")
@@ -148,4 +150,4 @@ def reproducir(nombre, volumen=70, esperar=True):
     if not esperar:
         return proceso
     if proceso.wait():
-        raise RuntimeError(f"No se pudo reproducir {ruta.name}")
+        raise RuntimeError(t("audio_fallido", nombre=ruta.name))
