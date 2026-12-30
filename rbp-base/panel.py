@@ -198,6 +198,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .bloque>summary::after{content:"▸";float:right}.bloque[open]>summary::after{content:"▾"}
 .menu{position:relative}.menu>summary{font-size:28px;padding:4px 10px}
 .menu>div{position:absolute;right:0;width:200px;background:#1a2132;border:1px solid #2a3450;
+.menu form{margin:0}.menu form button{margin:6px 0}
 border-radius:14px;padding:6px 10px;z-index:1}
 img{display:block;margin:auto;width:240px;height:240px;background:#000;border-radius:8px}
 .item{display:block;text-align:center;background:#2a3450;color:inherit;text-decoration:none;border-radius:12px;padding:14px;margin:6px 0}
