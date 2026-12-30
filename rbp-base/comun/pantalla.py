@@ -1,6 +1,6 @@
 """Reloj digital en la pantalla LCD 1.3" (ST7789, 240x240)."""
 import st7789
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .idiomas import t
 from .salud import AVISO, ERROR, OK
@@ -26,6 +26,7 @@ class Pantalla:
         self.grande = ImageFont.truetype(FUENTE, 68)
         self.media = ImageFont.truetype(FUENTE, 30)
         self.chica = ImageFont.truetype(FUENTE, 22)
+        self.hora = ImageFont.truetype(FUENTE, 44)
 
     def mostrar(self, ahora, nivel, motivos, titulo=None):
         """titulo sustituye al estado correcto de abajo (p. ej. la emisora)."""
@@ -44,6 +45,34 @@ class Pantalla:
         if nivel == OK and titulo:
             estado = titulo
         centrado(218, motivos[0] if motivos else estado, self.chica, color)
+        self.imagen(img)
+
+    def mostrar_con_carta(self, ahora, nivel, motivos, carta=None):
+        """Modo 2: hora arriba, fecha a la izquierda y una carta a la derecha."""
+        img = Image.new("RGB", (240, 240))
+        d = ImageDraw.Draw(img)
+
+        def texto(x, y, valor, fuente, color=(255, 255, 255)):
+            d.text((x, y), valor, font=fuente, fill=color, anchor="mm")
+
+        texto(120, 20, DIAS[ahora.weekday()], self.media)
+        # hh:mm en blanco y el segundero en azul, centrados como un solo texto
+        hora, segundos = ahora.strftime("%H:%M:"), ahora.strftime("%S")
+        x = 120 - d.textlength(hora + segundos, font=self.hora) / 2
+        d.text((x, 62), hora, font=self.hora, fill=(255, 255, 255), anchor="lm")
+        d.text((x + d.textlength(hora, font=self.hora), 62), segundos,
+               font=self.hora, fill=(0, 180, 255), anchor="lm")
+        texto(56, 118, str(ahora.day), self.hora)
+        texto(56, 160, MESES[ahora.month - 1], self.media, (200, 200, 200))
+        texto(56, 196, str(ahora.year), self.media, (200, 200, 200))
+        alto = 150
+        if nivel != OK:  # la carta se encoge para dejar sitio al aviso
+            alto = 122
+            estado, color = ESTADOS[nivel]
+            texto(120, 227, motivos[0] if motivos else estado, self.chica, color)
+        if carta:
+            carta = ImageOps.contain(carta, (120, alto))
+            img.paste(carta, (172 - carta.width // 2, 88))
         self.imagen(img)
 
     def imagen(self, img):

@@ -8,6 +8,9 @@ logs/
 __pycache__/
 *.pyc
 
+# datos de cartas (descarga y base de datos)
+rbp-base/programas/cartas/datos/
+
 # ficheros de media: se ignoran, pero se conservan las carpetas
 rbp-base/media/*/*
 !rbp-base/media/*/.gitkeep

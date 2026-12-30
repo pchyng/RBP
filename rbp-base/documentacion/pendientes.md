@@ -6,15 +6,9 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 - [ ] Media: vídeo con sonido sincronizado (aplazado; el Bluetooth añade retraso).
 - [ ] Cambiar entre las emisoras guardadas (por decidir cómo).
 - [ ] Añadir emisoras a `programas/radio/emisoras.ini` según se pidan.
-- [ ] Cartas de Magic (Scryfall). Antes de programar: revisar la documentación actual de Scryfall y explicar el plan.
-  - Proyecto en Python que descargue "Default Cards" de la API bulk-data y lo importe a SQLite con todas las cartas.
-  - Leer el archivo en streaming, sin cargarlo entero en memoria.
-  - Guardar solo las URL de las imágenes.
-  - Índices por nombre, colección y color.
-  - Actualizable sin duplicar cartas.
-  - Script sencillo de búsqueda.
-  - Función que muestre en la pantalla pequeña una carta aleatoria (imagen obtenida de la URL guardada).
-  - Función que muestre una carta concreta.
+- [ ] Cartas de Magic (Scryfall): `programas/cartas` (implementado; quedan pruebas).
+  - [ ] Probar en la Pi: carta al azar, carta de dos caras y reimportar con versión nueva (la carta
+    concreta y `buscar` ya validadas).
 
 ## Pruebas pendientes
 - [ ] Media: probar con ficheros propios (imagen, GIF, vídeo y audio).

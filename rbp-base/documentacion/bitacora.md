@@ -74,3 +74,11 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 - Idioma activo: inglés (`idioma = en`), a petición del usuario, para probarlo.
 - Idiomas validado por el usuario.
 - Historial separado de `documentacion.md` en `bitacora.md`.
+- Cartas: revisada la documentación de Scryfall y creada la estructura de `programas/cartas` (sin implementar).
+- Cartas: `base.py` implementado (tablas `cartas` y `colores`, índices por nombre, colección y color; base en `datos/cartas.db`).
+- Cartas: `importar.py` implementado y probado en la Pi: 120.323 cartas en 309 s, RAM máx. 27 MB, base de 41 MB; si la versión no cambia, no descarga (1 s). 162 cartas sin URL de imagen.
+- Cartas: implementados `buscar.py`, `mostrar.py`, `main.py`, textos y README; sin probar.
+- Cartas: `buscar` y `mostrar` probados en la Pi (`fin 405` en pantalla), validado por el usuario.
+- Reloj: modo 2 con carta al azar (`modo`, `refresco_carta`), por defecto a petición del usuario; `aleatoria` acelerada.
+- Reloj modo 2 validado por el usuario; carta cada 15 s.
+- Reloj en modo 2 queda como arranque por defecto; documentado y subido a GitHub.

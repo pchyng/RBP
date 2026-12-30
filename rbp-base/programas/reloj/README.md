@@ -2,6 +2,11 @@
 
 Reloj digital en la pantalla LCD 1.3" y semáforo de estado en la matriz 5x5.
 
+## Modos de pantalla
+`[pantalla] modo` en config.ini: `1` reloj grande con estado; `2` (activo) día, hora, fecha a la
+izquierda y una carta de Magic al azar que cambia cada `refresco_carta` segundos (15). En el modo 2
+el estado solo se escribe si hay aviso o error. Requiere `cartas importar` y red.
+
 ## Matriz
 Con `activa = no` en config.ini (estado actual) los LEDs quedan apagados,
 también el semáforo; el estado se sigue viendo en la pantalla.

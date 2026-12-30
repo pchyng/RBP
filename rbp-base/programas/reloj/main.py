@@ -48,6 +48,13 @@ def main():
     matriz.start()
     pantalla = None
     anterior = None
+    modo = cfg.getint("pantalla", "modo", fallback=1)
+    carrusel = None
+    if modo == 2:
+        from programas.cartas.mostrar import Carrusel
+
+        carrusel = Carrusel(cfg.getfloat("pantalla", "refresco_carta", fallback=5))
+        carrusel.start()
     try:
         pantalla = Pantalla(ranura=cfg.get("pantalla", "ranura"),
                             rotacion=cfg.getint("pantalla", "rotacion"),
@@ -62,7 +69,10 @@ def main():
                 elif time.monotonic() >= proxima:
                     nivel, motivos = salud.revisar(cfg["limites"])
                     proxima = time.monotonic() + 5
-                pantalla.mostrar(datetime.now(), nivel, motivos)
+                if carrusel:
+                    pantalla.mostrar_con_carta(datetime.now(), nivel, motivos, carrusel.imagen)
+                else:
+                    pantalla.mostrar(datetime.now(), nivel, motivos)
             except Exception:
                 logging.exception(t("fallo_ciclo"))
                 nivel, motivos = salud.ERROR, [t("ver_logs")]

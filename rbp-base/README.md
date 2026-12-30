@@ -14,6 +14,7 @@ Base de los programas de la Raspberry Pi (Pimoroni Breakout Garden SPI).
         reloj/
         radio/
         media/
+        cartas/        cartas de Magic (Scryfall); tambien en el reloj (modo 2)
     media/             audio, imagenes, videos y gifs (no se suben a git)
 
 ## Operación

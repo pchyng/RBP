@@ -14,7 +14,7 @@ Primer programa: reloj digital con semáforo de estado.
 | Módulo | Conexión | Detalle | Usado por |
 |---|---|---|---|
 | Pimoroni Breakout Garden SPI | HAT (GPIO) | Base de los módulos, con EEPROM | todos |
-| LCD 1.3" 240x240 (ST7789) | SPI, ranura `delante` | rotación 90 | reloj |
+| LCD 1.3" 240x240 (ST7789) | SPI, ranura `delante` | rotación 90 | reloj, radio, media, cartas |
 | Matriz 5x5 RGB | I2C 0x74 | librería `rgbmatrix5x5` | reloj |
 | Monitor | HDMI | | escritorio |
 | Bluetooth 4.1/BLE | Integrado en la Pi 3 | activo; emparejado: Keyboard K380 | |
@@ -44,6 +44,10 @@ Primer programa: reloj digital con semáforo de estado.
   `t("clave")` (`comun/idiomas.py`). El idioma es `idioma` en el `config.ini` central. Ningún
   texto va escrito en el código. Los nombres de órdenes, opciones, carpetas y emisoras no se traducen,
   ni la descripción de `rbp-base.service` (systemd no puede leer el fichero).
+- `cartas`: solo nombres en inglés ("Default Cards"); las cartas de dos caras
+  alternan las caras; programa independiente. Datos en SQLite (`datos/`, solo URL de imágenes).
+- Arranque: `reloj` en modo 2 (hora, fecha y una carta al azar cada 15 s, descargada en segundo
+  plano; el estado solo se escribe si hay aviso o error). `modo = 1` recupera el reloj grande.
 
 Operación e instalación: ver `../README.md`.
 
