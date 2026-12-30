@@ -10,6 +10,7 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
   - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
+- [ ] Barra de actualización: probar con una actualización real (`sudo python3 actualizar.py`).
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.
@@ -18,7 +19,12 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
 - [ ] Vigilar el error I2C de la matriz (visto una vez, 2026-12-28 10:25).
 
 ## Ideas (propuestas, sin decidir)
-- Cambiar de emisora y volumen con el teclado K380.
-- Cambiar entre reloj y radio sin usar la terminal.
+- Control con el K380 (recomendada para empezar): cambiar entre reloj y radio y de emisora, volumen y
+  "otra carta". Antes, comprobar que el servicio puede leer las teclas sin `sudo`. Esfuerzo medio.
+- Radio despertador: a una hora fijada suena la radio o un audio (`media`). Esfuerzo bajo.
+- Tiempo en el reloj: temperatura y previsión (p. ej. API gratuita de Open-Meteo). Esfuerzo bajo.
+- Ficha de la carta al pulsar una tecla: nombre, colección y precio. Esfuerzo medio.
+- Panel web desde el móvil para cambiar modo, emisora y ajustes (red local). Esfuerzo medio-alto.
+- Copia de seguridad de la tarjeta SD (el sistema y su configuración no están en GitHub).
+- Usar la matriz 5x5 solo para avisos (alarma, fallo de red).
 - Reservar la IP de la Pi en el router.
-- Barra de progreso de las actualizaciones en el reloj, en el sitio de "TODO OK" (viable: `apt` informa del porcentaje con `APT::Status-Fd`; se lanzaría la actualización con un script que escriba el avance en un fichero y el reloj lo lea).

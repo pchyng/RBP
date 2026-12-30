@@ -7,6 +7,10 @@ Reloj digital en la pantalla LCD 1.3" y semáforo de estado en la matriz 5x5.
 izquierda y una carta de Magic al azar que cambia cada `refresco_carta` segundos (15: en los segundos 00, 15, 30 y 45 del reloj). En el modo 2
 el estado solo se escribe si hay aviso o error. Requiere `cartas importar` y red.
 
+## Actualizaciones
+Al lanzar `actualizar.py` (ver `../../README.md`), el reloj muestra abajo una barra con la fase y
+el porcentaje. No detecta un `apt` lanzado a mano; los avisos y errores tienen prioridad.
+
 ## Matriz
 Con `activa = no` en config.ini (estado actual) los LEDs quedan apagados,
 también el semáforo; el estado se sigue viendo en la pantalla.

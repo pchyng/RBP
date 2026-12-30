@@ -28,7 +28,7 @@ class Pantalla:
         self.chica = ImageFont.truetype(FUENTE, 22)
         self.hora = ImageFont.truetype(FUENTE, 44)
 
-    def mostrar(self, ahora, nivel, motivos, titulo=None):
+    def mostrar(self, ahora, nivel, motivos, titulo=None, progreso=None):
         """titulo sustituye al estado correcto de abajo (p. ej. la emisora)."""
         img = Image.new("RGB", (240, 240))
         d = ImageDraw.Draw(img)
@@ -44,10 +44,13 @@ class Pantalla:
         estado, color = ESTADOS[nivel]
         if nivel == OK and titulo:
             estado = titulo
-        centrado(218, motivos[0] if motivos else estado, self.chica, color)
+        if progreso and nivel == OK:
+            self._barra(d, progreso)
+        else:
+            centrado(218, motivos[0] if motivos else estado, self.chica, color)
         self.imagen(img)
 
-    def mostrar_con_carta(self, ahora, nivel, motivos, carta=None):
+    def mostrar_con_carta(self, ahora, nivel, motivos, carta=None, progreso=None):
         """Modo 2: hora arriba, fecha a la izquierda y una carta a la derecha."""
         img = Image.new("RGB", (240, 240))
         d = ImageDraw.Draw(img)
@@ -70,10 +73,23 @@ class Pantalla:
             alto = 122
             estado, color = ESTADOS[nivel]
             texto(120, 227, motivos[0] if motivos else estado, self.chica, color)
+        elif progreso:
+            alto = 112
+            self._barra(d, progreso)
         if carta:
             carta = ImageOps.contain(carta, (120, alto))
             img.paste(carta, (172 - carta.width // 2, 88))
         self.imagen(img)
+
+    def _barra(self, d, progreso):
+        """Barra de actualización en la parte inferior; progreso = (fase, porcentaje)."""
+        fase, porcentaje = progreso
+        porcentaje = max(0, min(100, porcentaje))
+        d.rectangle((8, 204, 231, 237), outline=(90, 90, 90))
+        if porcentaje:
+            d.rectangle((10, 206, 10 + 219 * porcentaje // 100, 235), fill=(0, 120, 60))
+        d.text((120, 220), t(f"actualizando_{fase}", porcentaje=porcentaje),
+               font=self.chica, fill=(255, 255, 255), anchor="mm")
 
     def imagen(self, img):
         """Dibuja una imagen RGB de 240x240, atenuada según el brillo."""

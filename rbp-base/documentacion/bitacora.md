@@ -98,3 +98,10 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.5.2
 - Formato de versión: `v-a.b.c`.
+
+### v-0.5.3
+- Añadidas ideas de continuación en `pendientes.md`.
+
+### v-0.5.4
+- Barra de progreso de las actualizaciones en el reloj (`actualizar.py`, con modo `--simular`).
+- Barra validada en la pantalla por el usuario (simulada).

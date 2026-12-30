@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from comun import salud
+from comun import actualizacion, salud
 from comun.idiomas import t
 from comun.matriz import Semaforo
 from comun.pantalla import Pantalla
@@ -69,10 +69,12 @@ def main():
                 elif time.monotonic() >= proxima:
                     nivel, motivos = salud.revisar(cfg["limites"])
                     proxima = time.monotonic() + 5
+                progreso = actualizacion.leer()
                 if carrusel:
-                    pantalla.mostrar_con_carta(datetime.now(), nivel, motivos, carrusel.imagen)
+                    pantalla.mostrar_con_carta(datetime.now(), nivel, motivos, carrusel.imagen,
+                                               progreso=progreso)
                 else:
-                    pantalla.mostrar(datetime.now(), nivel, motivos)
+                    pantalla.mostrar(datetime.now(), nivel, motivos, progreso=progreso)
             except Exception:
                 logging.exception(t("fallo_ciclo"))
                 nivel, motivos = salud.ERROR, [t("ver_logs")]

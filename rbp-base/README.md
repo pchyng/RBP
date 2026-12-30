@@ -7,6 +7,7 @@ En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambi
 
 ## Estructura
     arranque.py        lanza el programa configurado
+    actualizar.py      actualiza el sistema y avisa al reloj
     config.ini         qué programa arranca al encender y en qué idioma
     idiomas.ini        todos los textos (es, en)
     rbp-base.service   servicio systemd
@@ -21,6 +22,8 @@ En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambi
     media/             audio, imagenes, videos y gifs (no se suben a git)
 
 ## Operación
+    sudo python3 actualizar.py          # actualizar el sistema, con barra en el reloj
+    python3 actualizar.py --simular     # probar la barra sin tocar el sistema
     sudo systemctl status rbp-base     # estado
     sudo systemctl restart rbp-base    # reiniciar (tras cambiar algo)
     sudo systemctl stop rbp-base       # parar (libera pantalla y matriz)
