@@ -82,3 +82,4 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 - Reloj: modo 2 con carta al azar (`modo`, `refresco_carta`), por defecto a petición del usuario; `aleatoria` acelerada.
 - Reloj modo 2 validado por el usuario; carta cada 15 s.
 - Reloj en modo 2 queda como arranque por defecto; documentado y subido a GitHub.
+- Reloj modo 2: el cambio de carta se sincroniza con el reloj (00, 15, 30 y 45).

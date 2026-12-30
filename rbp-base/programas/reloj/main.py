@@ -95,6 +95,8 @@ def main():
         except KeyboardInterrupt:
             pass
     finally:
+        if carrusel:
+            carrusel.parar()
         matriz.apagar()
         if pantalla:
             pantalla.apagar()

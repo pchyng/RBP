@@ -54,30 +54,48 @@ def mostrar_aleatoria(pantalla, segundos=10):
 
 
 class Carrusel(threading.Thread):
-    """Deja en `imagen` una carta al azar nueva cada `refresco` segundos.
+    """Deja en `imagen` una carta al azar nueva cada `refresco` segundos de reloj.
 
-    Descarga en segundo plano para no frenar a quien dibuja (el reloj). Las cartas
-    de dos caras muestran cada cara la mitad del tiempo.
+    Con 15, cambia en los segundos 00, 15, 30 y 45. La carta se descarga por
+    adelantado y en segundo plano. Las de dos caras muestran cada cara la mitad
+    del tiempo.
     """
+
+    ADELANTO = 0.3  # se publica algo antes para que el reloj la dibuje en su segundo
 
     def __init__(self, refresco):
         super().__init__(daemon=True)
         self.refresco = refresco
         self.imagen = None
+        self._fin = threading.Event()
+
+    def _esperar(self, momento):
+        self._fin.wait(max(0, momento - self.ADELANTO - time.time()))
+
+    def parar(self):
+        """Detiene el hilo; llamarlo antes de salir del programa."""
+        self._fin.set()
+        self.join(timeout=35)
 
     def run(self):
-        while True:
-            inicio = time.monotonic()
+        while not self._fin.is_set():
+            corte = ((time.time() + 0.5) // self.refresco + 1) * self.refresco
             try:
                 carta = aleatoria()
                 if carta:
                     # "small" (146x204) basta para la miniatura y gasta mucha menos red
                     caras = [_descargar(url.replace("/normal/", "/small/"))
                              for url in _urls(carta)]
+                    if self.imagen is None:  # la primera, sin esperar
+                        self.imagen = caras[0]
+                        self._esperar(corte)
+                        continue
                     for numero, cara in enumerate(caras):
-                        time.sleep(max(0, inicio + numero * self.refresco / len(caras)
-                                       - time.monotonic()))
+                        if self._fin.is_set():
+                            return
+                        self._esperar(corte + numero * self.refresco / len(caras))
                         self.imagen = cara
+                    continue
             except Exception as error:  # sin red o sin base: se queda la anterior
                 logging.warning(t("fallo_imagen", error=error))
-            time.sleep(max(1, inicio + self.refresco - time.monotonic()))
+            self._esperar(corte)

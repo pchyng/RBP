@@ -46,7 +46,7 @@ Primer programa: reloj digital con semáforo de estado.
   ni la descripción de `rbp-base.service` (systemd no puede leer el fichero).
 - `cartas`: solo nombres en inglés ("Default Cards"); las cartas de dos caras
   alternan las caras; programa independiente. Datos en SQLite (`datos/`, solo URL de imágenes).
-- Arranque: `reloj` en modo 2 (hora, fecha y una carta al azar cada 15 s, descargada en segundo
+- Arranque: `reloj` en modo 2 (hora, fecha y una carta al azar que cambia en los segundos 00, 15, 30 y 45, descargada en segundo
   plano; el estado solo se escribe si hay aviso o error). `modo = 1` recupera el reloj grande.
 
 Operación e instalación: ver `../README.md`.
