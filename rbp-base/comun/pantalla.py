@@ -1,4 +1,7 @@
 """Reloj digital en la pantalla LCD 1.3" (ST7789, 240x240)."""
+import time
+from pathlib import Path
+
 import st7789
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -13,9 +16,13 @@ ESTADOS = {OK: (t("estado_ok"), (0, 200, 80)),
            ERROR: (t("estado_error"), (255, 50, 50))}
 # Ranuras SPI del Breakout Garden: (chip select, GPIO de la retroiluminación)
 RANURAS = {"delante": (1, 19), "detras": (0, 18)}
+# Copia de lo dibujado, para verlo en el panel móvil. En memoria: no gasta la tarjeta SD
+COPIA = Path("/dev/shm/rbp-pantalla.jpg")
 
 
 class Pantalla:
+    copiada = 0
+
     def __init__(self, ranura="delante", rotacion=90, brillo=1.0):
         self.brillo = brillo
         cs, luz = RANURAS[ranura]
@@ -94,6 +101,18 @@ class Pantalla:
     def imagen(self, img):
         """Dibuja una imagen RGB de 240x240, atenuada según el brillo."""
         self.lcd.display(img.point(lambda v: int(v * self.brillo)))
+        self._copiar(img)
+
+    def _copiar(self, img):
+        if time.monotonic() - self.copiada < 0.5:  # en vídeo, como mucho 2 por segundo
+            return
+        self.copiada = time.monotonic()
+        try:
+            parcial = COPIA.with_suffix(".part")
+            img.save(parcial, "JPEG")
+            parcial.replace(COPIA)
+        except OSError:
+            pass  # la copia es opcional: nunca debe parar el programa
 
     def apagar(self):
         self.lcd.display(Image.new("RGB", (240, 240)))

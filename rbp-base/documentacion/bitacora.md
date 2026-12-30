@@ -128,3 +128,15 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.6.6
 - Panel web: subir archivos desde el móvil a `media/` según su tipo (máx. 50 MB) y reproducirlos. No van a git.
+
+### v-0.6.7
+- Panel móvil: corregida la pantalla en negro al elegir reloj o radio mientras se mostraba una foto o carta.
+
+### v-0.6.8
+- Panel móvil: papelera para borrar los archivos subidos, con confirmación.
+
+### v-0.6.9
+- Panel móvil: menú ☰ para reiniciar y apagar, secciones plegables y vista de la pantalla en directo.
+
+### v-0.6.10
+- Panel móvil: "Ver pantalla" empieza desplegado. Validado por el usuario.

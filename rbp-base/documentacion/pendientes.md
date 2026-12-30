@@ -10,7 +10,7 @@ Quitar cada punto cuando se complete y anotarlo en `bitacora.md`.
   - [ ] Probar en la Pi: reimportar cuando Scryfall publique una versión nueva.
 
 ## Pruebas pendientes
-- [ ] Panel móvil: validar desde el móvil los botones y la subida de archivos (vídeo y audio incluidos).
+- [ ] Panel móvil: probar la subida de vídeo y audio desde el móvil.
 - [ ] Probar la radio con la dirección del altavoz en `config.local.ini`.
 - [ ] Radio con el segundero en la matriz.
 - [ ] Modo demo (`--demo`) con el segundero: verde, amarillo y rojo en la fila de abajo.

@@ -7,14 +7,17 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from comun import media
 from comun.idiomas import t
+from comun.pantalla import COPIA
 
 BASE = Path(__file__).resolve().parent
 CLAVE = BASE / "panel.local.ini"  # no se sube a git
@@ -57,9 +60,11 @@ def poner_modo(modo):
 
 def ejecutar(accion, carta):
     if accion in ("modo1", "modo2"):
+        cancelar()
         poner_modo(int(accion[-1]))
         subprocess.run("sudo systemctl stop rbp-radio; sudo systemctl restart rbp-base", shell=True)
     elif accion == "radio":
+        cancelar()
         subprocess.run(RADIO)
     elif accion == "azar" or (accion == "carta" and carta):
         # El nombre viaja como argumento, nunca dentro del texto de la orden
@@ -68,6 +73,8 @@ def ejecutar(accion, carta):
         en_pantalla("cartas", *pedido, limite=33)
     elif accion == "repetir":
         reproducir(carta)
+    elif accion == "borrar":
+        borrar(carta)
     elif accion == "reiniciar":
         subprocess.Popen("sleep 2; sudo systemctl reboot", shell=True)
     elif accion == "apagar":
@@ -78,12 +85,32 @@ MAXIMO = 50 * 2**20  # bytes por archivo
 ENTORNO = dict(os.environ, XDG_RUNTIME_DIR=f"/run/user/{os.getuid()}")  # para el audio
 
 
+actual = None  # lo que ocupa ahora la pantalla en lugar del reloj
+
+
+def cancelar():
+    """Corta lo que se esté mostrando y espera a que suelte la pantalla."""
+    global actual
+    if actual and actual.poll() is None:
+        try:
+            os.killpg(actual.pid, signal.SIGTERM)
+            actual.wait(timeout=10)
+            for _ in range(50):  # el programa tarda un poco en apagar la pantalla
+                os.killpg(actual.pid, 0)
+                time.sleep(0.1)
+        except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+            pass
+    actual = None
+
+
 def en_pantalla(*args, limite):
-    """Para el reloj, ejecuta un programa y lo recupera. Si la pantalla está ocupada, no hace nada."""
-    orden = ('sudo systemctl stop rbp-radio rbp-base; timeout "$0" "$@"; '
-             'sudo systemctl start rbp-base')
-    subprocess.Popen(["flock", "-n", "/tmp/rbp-pantalla.lock", "sh", "-c", orden, str(limite),
-                      PYTHON, str(BASE / "arranque.py"), *args], env=ENTORNO)
+    """Para el reloj, ejecuta un programa y después recupera el reloj."""
+    global actual
+    cancelar()
+    orden = ('sudo systemctl stop rbp-radio rbp-base; timeout --foreground "$0" "$@"; '
+             'sudo systemctl restart rbp-base')
+    actual = subprocess.Popen(["sh", "-c", orden, str(limite), PYTHON, str(BASE / "arranque.py"),
+                               *args], env=ENTORNO, start_new_session=True)
 
 
 def reproducir(nombre):
@@ -124,17 +151,34 @@ def guardar(nombre, origen, largo):
     return nombre
 
 
+def borrar(nombre):
+    """Borra un archivo subido; solo los que salen en la lista."""
+    for tipo, ficheros in media.listar().items():
+        if nombre in ficheros and not nombre.startswith("sample-"):
+            (media.MEDIA / tipo / nombre).unlink(missing_ok=True)
+
+
+def fila(nombre):
+    """Botones de reproducir y papelera de un archivo."""
+    f = html.escape(nombre)
+    return (f'<div class="fila" style="margin-top:8px"><form method="post" style="flex:1;min-width:0">'
+            f'<input type="hidden" name="accion" value="repetir">'
+            f'<button name="fichero" value="{f}" style="overflow:hidden">▶ {f}</button></form>'
+            f'<form method="post" onsubmit="return confirm(\'{html.escape(t("panel_seguro"))}\')">'
+            f'<input type="hidden" name="accion" value="borrar">'
+            f'<button class="peligro" name="fichero" value="{f}" style="width:56px">🗑</button></form></div>')
+
+
 def seccion_media():
     x = {c: html.escape(t(f"panel_{c}")) for c in ("media", "subir", "subiendo", "fallo")}
     botones = "".join(
-        f'<p style="margin:8px 0 0"><button name="fichero" value="{html.escape(f)}">▶ {html.escape(f)}</button></p>'
-        for ficheros in media.listar().values() for f in ficheros
+        fila(f) for ficheros in media.listar().values() for f in ficheros
         if not f.startswith("sample-"))  # las muestras de prueba no se listan
     admitidos = ",".join(sorted(e for grupo in media.TIPOS.values() for e in grupo))
-    return f"""<section><h2>{x['media']}</h2>
+    return f"""<details class="bloque" id="media"><summary>{x['media']}</summary>
 <input type="file" id="f" accept="{admitidos}">
 <button id="s" type="button">⬆ {x['subir']}</button>
-<form method="post"><input type="hidden" name="accion" value="repetir">{botones}</form></section>
+{botones}</details>
 <script>s.onclick=async()=>{{const a=f.files[0];if(!a)return;s.disabled=true;s.textContent="{x['subiendo']}";
 const r=await fetch("/subir?nombre="+encodeURIComponent(a.name),{{method:"POST",body:a}}).catch(()=>0);
 if(!r||!r.ok)alert("{x['fallo']}");location.reload()}}</script>"""
@@ -146,8 +190,15 @@ body{margin:0 auto;max-width:420px;padding:16px;font:17px system-ui,sans-serif;
 background:#0f1420;color:#e8ecf4}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{margin:4px 0;font-size:26px}small{color:#8a94a8}
-section{background:#1a2132;border-radius:16px;padding:14px;margin:14px 0}
-h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#8a94a8}
+.bloque{background:#1a2132;border-radius:16px;padding:0 14px;margin:14px 0}
+.bloque[open]{padding-bottom:14px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.bloque>summary{padding:16px 0;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#8a94a8}
+.bloque>summary::after{content:"▸";float:right}.bloque[open]>summary::after{content:"▾"}
+.menu{position:relative}.menu>summary{font-size:28px;padding:4px 10px}
+.menu>div{position:absolute;right:0;width:200px;background:#1a2132;border:1px solid #2a3450;
+border-radius:14px;padding:6px 10px;z-index:1}
+img{display:block;margin:auto;width:240px;height:240px;background:#000;border-radius:8px}
 .fila{display:flex;gap:10px}
 button,input{width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;
 color:inherit;background:#2a3450;padding:10px}
@@ -162,30 +213,38 @@ def pagina():
     activo = "radio" if radio else f"modo{modo_reloj()}"
     version = (BASE / "VERSION").read_text().strip()
     x = {c: html.escape(t(f"panel_{c}")) for c in
-         ("pantalla", "modo1", "modo2", "radio", "cartas", "carta", "mostrar", "azar",
-          "sistema", "reiniciar", "apagar", "seguro")}
+         ("pantalla", "ver", "modo1", "modo2", "radio", "cartas", "carta", "mostrar", "azar",
+          "reiniciar", "apagar", "seguro")}
 
     def boton(accion, icono, clase=""):
         clase = "activo" if accion == activo else clase
         return f'<button class="{clase}" name="accion" value="{accion}">{icono} {x[accion]}</button>'
 
     def peligro(accion, icono):
-        return (f"""<form method="post" style="flex:1" onsubmit="return confirm('{x[accion]}: """
-                f"""{x['seguro']}')">{boton(accion, icono, 'peligro')}"""
-                f'<input type="hidden" name="accion" value="{accion}"></form>')
+        return (f"""<form method="post" onsubmit="return confirm('{x[accion]}: {x['seguro']}')">"""
+                f'<input type="hidden" name="accion" value="{accion}">'
+                f'<button class="peligro">{icono} {x[accion]}</button></form>')
 
     return f"""<!DOCTYPE html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>RBP</title>
-<style>{ESTILO}</style><header><h1>RBP</h1><small>v-{version}</small></header>
-<section><h2>{x['pantalla']}</h2><form method="post">
+<style>{ESTILO}</style><header><h1>RBP <small>v-{version}</small></h1>
+<details class="menu"><summary>☰</summary><div>{peligro('reiniciar', '🔄')}{peligro('apagar', '⏻')}</div></details></header>
+<details class="bloque" id="ver"><summary>{x['ver']}</summary><img id="copia" alt=""></details>
+<details class="bloque" id="pantalla"><summary>{x['pantalla']}</summary><form method="post">
 <div class="fila">{boton('modo1', '🕒')}{boton('modo2', '🃏')}</div>
-<p style="margin:10px 0 0">{boton('radio', '📻')}</p></form></section>
-<section><h2>{x['cartas']}</h2><form method="post">
+<p style="margin:10px 0 0">{boton('radio', '📻')}</p></form></details>
+<details class="bloque" id="cartas"><summary>{x['cartas']}</summary><form method="post">
 <input name="carta" placeholder="{x['carta']}" required>
 <div class="fila"><button name="accion" value="carta">🔍 {x['mostrar']}</button>
-<button name="accion" value="azar" formnovalidate>🎲 {x['azar']}</button></div></form></section>
+<button name="accion" value="azar" formnovalidate>🎲 {x['azar']}</button></div></form></details>
 {seccion_media()}
-<section><h2>{x['sistema']}</h2><div class="fila">{peligro('reiniciar', '🔄')}{peligro('apagar', '⏻')}</div></section>"""
+<script>
+// Todo empieza cerrado; lo que abras sigue abierto al pulsar un botón
+document.querySelectorAll(".bloque").forEach(d=>{{d.open=(sessionStorage[d.id]??(d.id=="ver"?"1":""))=="1";
+d.ontoggle=()=>{{sessionStorage[d.id]=d.open?"1":"";refrescar()}}}});
+function refrescar(){{if(ver.open&&!document.hidden)copia.src="/pantalla.jpg?"+Date.now()}}
+setInterval(refrescar,1000);refrescar()
+</script>"""
 
 
 class Panel(BaseHTTPRequestHandler):
@@ -207,9 +266,16 @@ class Panel(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._permitido():
             return
-        cuerpo = pagina().encode()
+        if self.path.startswith("/pantalla.jpg"):
+            if not COPIA.is_file():
+                self.send_error(404)
+                return
+            cuerpo, tipo = COPIA.read_bytes(), "image/jpeg"
+        else:
+            cuerpo, tipo = pagina().encode(), "text/html; charset=utf-8"
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", tipo)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
         self.wfile.write(cuerpo)
@@ -236,7 +302,7 @@ class Panel(BaseHTTPRequestHandler):
         largo = min(int(self.headers.get("Content-Length", 0)), 1000)
         datos = parse_qs(self.rfile.read(largo).decode())
         accion = datos.get("accion", [""])[0]
-        campo = "fichero" if accion == "repetir" else "carta"
+        campo = "fichero" if accion in ("repetir", "borrar") else "carta"
         ejecutar(accion, datos.get(campo, [""])[0].strip())
         self.send_response(303)
         self.send_header("Location", "/")
