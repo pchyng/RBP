@@ -173,3 +173,8 @@ Historial de desarrollos y cambios, por fecha. La descripción del proyecto est�
 
 ### v-0.6.20
 - Radio: se admiten direcciones largas (KBS y otras se descartaban sin aviso). SBS responde 403 y no se puede oír.
+
+### v-0.6.21
+- Panel móvil: recetario (buscar, ver, añadir, editar y borrar recetas; SQLite en `datos/recetas.db`).
+  Primera receta: hummus. Tarea de copiar código: incluye `panel_recetas.py`.
+- Panel móvil rediseñado como portada de casa: saludo, semáforo de la Pi, radio y tarjetas por sección.

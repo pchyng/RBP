@@ -11,6 +11,9 @@ __pycache__/
 # datos de cartas (descarga y base de datos)
 rbp-base/programas/cartas/datos/
 
+# recetas y otros datos del usuario (solo en la Pi)
+rbp-base/datos/
+
 # ficheros de media: se ignoran, pero se conservan las carpetas
 rbp-base/media/*/*
 !rbp-base/media/*/.gitkeep

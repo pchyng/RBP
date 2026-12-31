@@ -15,11 +15,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from comun import media
+from comun import media, salud
 from comun.idiomas import t
 from comun.pantalla import COPIA
 import panel_docs
 import panel_radio
+import panel_recetas
 from panel_radio import ICONOS
 
 BASE = Path(__file__).resolve().parent
@@ -173,15 +174,14 @@ def fila(nombre):
 
 
 def seccion_media():
-    x = {c: html.escape(t(f"panel_{c}")) for c in ("media", "subir", "subiendo", "fallo")}
+    x = {c: html.escape(t(f"panel_{c}")) for c in ("subir", "subiendo", "fallo")}
     botones = "".join(
         fila(f) for ficheros in media.listar().values() for f in ficheros
         if not f.startswith("sample-"))  # las muestras de prueba no se listan
     admitidos = ",".join(sorted(e for grupo in media.TIPOS.values() for e in grupo))
-    return f"""<details class="bloque" id="media"><summary>{x['media']}</summary>
-<input type="file" id="f" accept="{admitidos}">
+    return f"""<input type="file" id="f" accept="{admitidos}">
 <button id="s" type="button">{x['subir']}</button>
-{botones}</details>
+{botones}
 <script>s.onclick=async()=>{{const a=f.files[0];if(!a)return;s.disabled=true;s.textContent="{x['subiendo']}";
 const r=await fetch("/subir?nombre="+encodeURIComponent(a.name),{{method:"POST",body:a}}).catch(()=>0);
 if(!r||!r.ok)alert("{x['fallo']}");location.reload()}}</script>"""
@@ -193,15 +193,6 @@ body{margin:0 auto;max-width:420px;padding:16px;font:17px system-ui,sans-serif;
 background:#0f1420;color:#e8ecf4}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{margin:4px 0;font-size:26px}small{color:#8a94a8}
-.bloque{background:#1a2132;border-radius:16px;padding:0 14px;margin:14px 0}
-.bloque[open]{padding-bottom:14px}
-summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-.bloque>summary{padding:16px 0;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#8a94a8}
-.bloque>summary::after{content:"▸";float:right}.bloque[open]>summary::after{content:"▾"}
-.menu{position:relative}.menu>summary{font-size:28px;padding:4px 10px}
-.menu>div{position:absolute;right:0;width:200px;background:#1a2132;border:1px solid #2a3450;
-.menu form{margin:0}.menu form button{margin:6px 0}
-border-radius:14px;padding:6px 10px;z-index:1}
 img{display:block;margin:auto;width:240px;height:240px;background:#000;border-radius:8px}
 .item{display:block;text-align:center;background:#2a3450;color:inherit;text-decoration:none;border-radius:12px;padding:14px;margin:6px 0}
 .fila{display:flex;gap:10px}
@@ -213,43 +204,112 @@ button:active{opacity:.6}.activo{background:#2563eb;font-weight:600}
 """
 
 
-def pagina():
-    radio = subprocess.run(["systemctl", "is-active", "-q", "rbp-radio"]).returncode == 0
-    activo = "radio" if radio else f"modo{modo_reloj()}"
-    version = (BASE / "VERSION").read_text().strip()
-    x = {c: html.escape(t(f"panel_{c}")) for c in
-         ("pantalla", "ver", "modo1", "modo2", "radio", "cartas", "carta", "mostrar", "azar",
-          "reiniciar", "apagar", "seguro")}
+INICIO = """
+.hola{margin:14px 0 4px;font-size:24px}
+.estado{display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:14px;color:#8a94a8}
+.punto{width:12px;height:12px;border-radius:50%;flex:none}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tarjeta{background:#1a2132;border-radius:18px;padding:18px 14px;color:inherit;text-decoration:none;min-height:112px}
+.tarjeta svg{margin:0 0 10px;color:#8ab4ff}.tarjeta b{display:block}.tarjeta small{display:block;font-size:13px}
+"""
 
-    def boton(accion, clase=""):
-        clase = "activo" if accion == activo else clase
-        return f'<button class="{clase}" name="accion" value="{accion}">{x[accion]}</button>'
+_DIBUJOS = {
+    "recetas": '<path d="M4 4h7a1 1 0 0 1 1 1v15a2 2 0 0 0-2-2H4zM20 4h-7a1 1 0 0 0-1 1v15a2 2 0 0 1 2-2h6z"/>',
+    "radio": '<path d="M4 9h16v11H4zM6 9l11-5M8 13v3M14 14.5h3"/>',
+    "pantalla": '<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
+    "media": '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    "cartas": '<path d="M5 6h10v15H5zM9 6V3h10v15h-4"/>',
+    "sistema": '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+}
+SECCIONES = ("pantalla", "media", "cartas", "sistema")
+
+
+def radio_activa():
+    return subprocess.run(["systemctl", "is-active", "-q", "rbp-radio"]).returncode == 0
+
+
+def estado():
+    """Semáforo de la Pi, con los mismos límites que el reloj."""
+    cfg = configparser.ConfigParser()
+    cfg.read([RELOJ / "config.ini", RELOJ / "config.local.ini"], encoding="utf-8")
+    nivel, motivos = salud.revisar(cfg["limites"])
+    color = ("#22c55e", "#facc15", "#ef4444")[nivel]
+    texto = " · ".join(motivos) or t("estado_ok")
+    return (f'<p class="estado"><span class="punto" style="background:{color}"></span>'
+            f'{html.escape(texto)} · {salud.temperatura():.0f} °C</p>')
+
+
+def tarjeta(clave, detalle=""):
+    dibujo = ('<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" '
+              f'stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">{_DIBUJOS[clave]}</svg>')
+    return (f'<a class="tarjeta" href="/{clave}">{dibujo}<b>{html.escape(t("panel_" + clave))}</b>'
+            f'<small>{html.escape(detalle)}</small></a>')
+
+
+def inicio():
+    """Portada de la casa: estado, lo que suena y un acceso a cada sección."""
+    radio = radio_activa()
+    actual = panel_radio.lista.actual()
+    hora = time.localtime().tm_hour
+    saludo = t("panel_dias" if 6 <= hora < 13 else "panel_tardes" if 13 <= hora < 21 else "panel_noches")
+    sonando = ""
+    if actual:
+        nombre, url = actual[0], actual[1]
+        boton = (panel_radio._boton("parar", t("panel_parar"), accion="radio_parar") if radio else
+                 panel_radio._boton("play", t("panel_reproducir"), accion="radio_probar", nombre=nombre,
+                                    url=url, logo=panel_radio.lista.logos().get(url, "")))
+        sonando = (f'<div class="sonando"><small>{html.escape(t("panel_sonando" if radio else "panel_parada"))}'
+                   f'</small><h2>{html.escape(nombre)}</h2>{boton}</div>')
+    ficheros = sum(1 for lista in media.listar().values() for f in lista if not f.startswith("sample-"))
+    tarjetas = (tarjeta("recetas", t("panel_total_recetas", n=len(panel_recetas.buscar())))
+                + tarjeta("radio", t("panel_total_emisoras", n=len(panel_radio.lista.cargar())))
+                + tarjeta("pantalla", t(f"panel_modo{modo_reloj()}") if not radio else t("panel_radio"))
+                + tarjeta("media", t("panel_total_ficheros", n=ficheros))
+                + tarjeta("cartas") + tarjeta("sistema"))
+    return (f'<h2 class="hola">{html.escape(saludo)}</h2>{estado()}{sonando}'
+            f'<div class="rejilla">{tarjetas}</div>')
+
+
+def pagina(seccion=""):
+    """Portada o, con nombre, una de las secciones."""
+    x = {c: html.escape(t(f"panel_{c}")) for c in
+         ("casa", "volver", "modo1", "modo2", "radio", "carta", "mostrar", "azar", "gestionar",
+          "docs", "reiniciar", "apagar", "seguro")}
+    version = (BASE / "VERSION").read_text().strip()
+
+    def boton(accion, activo):
+        return f'<button class="{"activo" if accion == activo else ""}" name="accion" value="{accion}">{x[accion]}</button>'
 
     def peligro(accion):
         return (f"""<form method="post" onsubmit="return confirm('{x[accion]}: {x['seguro']}')">"""
                 f'<input type="hidden" name="accion" value="{accion}">'
                 f'<button class="peligro">{x[accion]}</button></form>')
 
-    return f"""<!DOCTYPE html><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>RBP</title>
-<style>{ESTILO}</style><header><h1>RBP <small>v-{version}</small></h1>
-<details class="menu"><summary>☰</summary><div><a class="item" href="/radio">{x['radio']}</a><a class="item" href="/docs">{html.escape(t('panel_docs'))}</a>{peligro('reiniciar')}{peligro('apagar')}</div></details></header>
-<details class="bloque" id="ver"><summary>{x['ver']}</summary><img id="copia" alt=""></details>
-<details class="bloque" id="pantalla"><summary>{x['pantalla']}</summary><form method="post">
-<div class="fila">{boton('modo1')}{boton('modo2')}</div>
-<p style="margin:10px 0 0">{boton('radio')}</p></form><a class="item" href="/radio">{html.escape(t('panel_gestionar'))}</a></details>
-<details class="bloque" id="cartas"><summary>{x['cartas']}</summary><form method="post">
-<input name="carta" placeholder="{x['carta']}" required>
-<div class="fila"><button name="accion" value="carta">{x['mostrar']}</button>
-<button name="accion" value="azar" formnovalidate>{x['azar']}</button></div></form></details>
-{seccion_media()}
-<script>
-// Todo empieza cerrado; lo que abras sigue abierto al pulsar un botón
-document.querySelectorAll(".bloque").forEach(d=>{{d.open=(sessionStorage[d.id]??(d.id=="ver"?"1":""))=="1";
-d.ontoggle=()=>{{sessionStorage[d.id]=d.open?"1":"";refrescar()}}}});
-function refrescar(){{if(ver.open&&!document.hidden)copia.src="/pantalla.jpg?"+Date.now()}}
-setInterval(refrescar,1000);refrescar()
-</script>"""
+    estilo = ESTILO + panel_radio.ESTILO + INICIO
+    if not seccion:
+        cuerpo = f'<header><h1>{x["casa"]}</h1><small>v-{version}</small></header>{inicio()}'
+    else:
+        if seccion == "pantalla":
+            activo = "radio" if radio_activa() else f"modo{modo_reloj()}"
+            contenido = (f'<img id="copia" alt=""><form method="post" style="margin-top:14px">'
+                         f'<div class="fila">{boton("modo1", activo)}{boton("modo2", activo)}</div>'
+                         f'<p style="margin:10px 0 0">{boton("radio", activo)}</p></form>'
+                         f'<a class="item" href="/radio">{x["gestionar"]}</a>'
+                         '<script>function refrescar(){if(!document.hidden)copia.src="/pantalla.jpg?"+Date.now()}'
+                         'setInterval(refrescar,1000);refrescar()</script>')
+        elif seccion == "cartas":
+            contenido = (f'<form method="post"><input name="carta" placeholder="{x["carta"]}" required>'
+                         f'<div class="fila"><button name="accion" value="carta">{x["mostrar"]}</button>'
+                         f'<button name="accion" value="azar" formnovalidate>{x["azar"]}</button></div></form>')
+        elif seccion == "media":
+            contenido = seccion_media()
+        else:
+            contenido = f'<a class="item" href="/docs">{x["docs"]}</a>{peligro("reiniciar")}{peligro("apagar")}'
+        titulo = html.escape(t(f"panel_{seccion}"))
+        cuerpo = f'<a href="/">← {x["volver"]}</a><h1>{titulo}</h1>{contenido}'
+    return (f'<!DOCTYPE html><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{x["casa"]}</title>'
+            f'<style>{estilo}</style>{cuerpo}')
 
 
 ESTILO_DOCS = """
@@ -275,7 +335,7 @@ def pagina_docs(nombre):
         volver, titulo = "/docs", nombre
         cuerpo = f"<main>{panel_docs.a_html(docs[nombre].read_text(encoding='utf-8'))}</main>"
     else:
-        volver, titulo = "/", t("panel_docs")
+        volver, titulo = "/sistema", t("panel_docs")
         cuerpo = "".join(f'<a class="enlace" href="/docs/{html.escape(n)}">{html.escape(n)}</a>'
                          for n in docs)
     return f"""<!DOCTYPE html><meta charset="utf-8">
@@ -313,12 +373,19 @@ class Panel(BaseHTTPRequestHandler):
             activa = subprocess.run(["systemctl", "is-active", "-q", "rbp-radio"]).returncode == 0
             cuerpo = panel_radio.pagina(ESTILO, activa, parse_qs(urlparse(self.path).query)).encode()
             tipo = "text/html; charset=utf-8"
+        elif urlparse(self.path).path == "/recetas":
+            consulta = parse_qs(urlparse(self.path).query)
+            cuerpo = panel_recetas.pagina(ESTILO, consulta).encode()
+            tipo = "text/html; charset=utf-8"
         elif self.path == "/docs" or self.path.startswith("/docs/"):
             texto = pagina_docs(self.path[6:])
             if texto is None:
                 self.send_error(404)
                 return
             cuerpo, tipo = texto.encode(), "text/html; charset=utf-8"
+        elif urlparse(self.path).path.strip("/") in SECCIONES:
+            cuerpo = pagina(urlparse(self.path).path.strip("/")).encode()
+            tipo = "text/html; charset=utf-8"
         else:
             cuerpo, tipo = pagina().encode(), "text/html; charset=utf-8"
         self.send_response(200)
@@ -347,10 +414,16 @@ class Panel(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        largo = min(int(self.headers.get("Content-Length", 0)), 16000)
+        largo = int(self.headers.get("Content-Length", 0))
+        if largo > 64000:  # mejor rechazar que guardar algo cortado
+            self.send_error(413)
+            return
         datos = parse_qs(self.rfile.read(largo).decode())
         accion = datos.get("accion", [""])[0]
-        if accion.startswith("radio_"):
+        destino = self.path
+        if accion.startswith("receta_"):
+            destino = panel_recetas.accion(accion, datos)
+        elif accion.startswith("radio_"):
             panel_radio.accion(accion, datos)
             if accion in ("radio_play", "radio_probar"):
                 cancelar()
@@ -363,7 +436,7 @@ class Panel(BaseHTTPRequestHandler):
             campo = "fichero" if accion in ("repetir", "borrar") else "carta"
             ejecutar(accion, datos.get(campo, [""])[0].strip())
         self.send_response(303)
-        self.send_header("Location", self.path)
+        self.send_header("Location", destino)
         self.end_headers()
 
 

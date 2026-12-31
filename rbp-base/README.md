@@ -25,6 +25,7 @@ En [`VERSION`](VERSION), formato `a.b.c` (versión.parche.sub-parche). Los cambi
 ## Panel web
 `http://raspberrypi.local:8080` desde la misma red (usuario: cualquiera; PIN en `panel.local.ini` de la Pi).
 Instalar: `sudo cp rbp-panel.service /etc/systemd/system/ && sudo systemctl enable --now rbp-panel`.
+La portada muestra el estado de la Pi, la radio y un acceso a cada sección, con recetario (`datos/recetas.db`).
 Desde el móvil se ve la pantalla, se cambia entre reloj y radio, se gestionan emisoras y volumen, se
 muestran cartas, se suben archivos de media y se leen estos documentos.
 Los archivos subidos quedan solo en la Pi. También se puede reiniciar o apagar.

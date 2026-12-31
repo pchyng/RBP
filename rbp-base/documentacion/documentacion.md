@@ -64,6 +64,14 @@ Primer programa: reloj digital con semáforo de estado.
 - Altavoz GREJSIMOJS: su dirección va en `programas/radio/config.local.ini`. Tras emparejarlo hubo que
   reiniciar PipeWire (`systemctl --user restart wireplumber pipewire pipewire-pulse`).
 
+- Portada de casa (`/`): saludo, semáforo y temperatura (mismos límites que el reloj), radio con reproducir
+  o parar y una tarjeta por sección; cada sección tiene su página (`/pantalla`, `/media`, `/cartas`,
+  `/sistema` con documentación, reiniciar y apagar).
+- Recetario (`/recetas`, `panel_recetas.py`): parte del panel como asistente del hogar. SQLite (librería
+  estándar) en `datos/recetas.db`, fuera de git y solo en la Pi, para que copiar el código no pise las
+  recetas. Un ingrediente y un paso por línea; la búsqueda ignora tildes y mira nombre, ingredientes y
+  notas; `×0.5`, `×2` y `×3` escalan las cantidades que van al principio de la línea. Sin copia de seguridad.
+
 Operación e instalación: ver `../README.md`. Tareas de VS Code: ver `tareas.md`.
 
 ## Pendiente
